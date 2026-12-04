@@ -1081,3 +1081,7 @@ Staged changes: fix(security): scope student data reads to owner/staff, add sect
 - Briefs: [plant-cell.md](docs/asset-prompts/plant-cell.md) rewritten as the all-SVG brief. [plant-cell-water-cell.md](docs/asset-prompts/plant-cell-water-cell.md) marked superseded. [animal-cell.md](docs/asset-prompts/animal-cell.md) no longer points at deleted PNGs.
 - Not changed: `src/assets/plantcell.png` (the game card thumbnail, also used by the Week 13 lesson).
 - Commit: Convert Plant Cell art to SVG with a responsive room scene and shared magnifier lens
+
+## VERSION_159
+- About page: replaced Miguel's light-mode team photo with new formal headshot (`src/assets/MIGUEL.jpg`, 800×800 JPG, ~58 KB); removed old `MIGUEL.png`; updated import in `AboutPage.jsx`.
+- Commit: Update Miguel's About page photo with new headshot
