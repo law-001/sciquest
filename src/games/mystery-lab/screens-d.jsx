@@ -280,7 +280,7 @@ function ComicStrip({ steps, placed, currentStepIdx, justPlaced }) {
 function ComicPanel({ step, idx, filled, isCurrent, isJustPlaced, nextFilled }) {
   return (
     <div style={{ position: "relative" }}>
-      <div className={isJustPlaced ? "bounce-in" : ""} style={{
+      <div className={`ml-comic-panel${isJustPlaced ? " bounce-in" : ""}`} style={{
         position: "relative",
         // Viewport-scaled height (not aspect ratio) keeps strip + clue grid on one screen.
         height: "clamp(104px, 19vh, 160px)",

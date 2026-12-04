@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "./styles.css";
 import "./expedition.css";
-import { HUD, Lucide } from "./shared.jsx";
+import { HUD, Lucide, PauseMenu } from "./shared.jsx";
 import { useTheme } from "../../context/ThemeContext";
 import { supabase } from "../../lib/supabase";
 import { useGameProgress } from "../_shared/progress/useGameProgress";
@@ -199,18 +199,32 @@ export default function MysteryLab({
       )}
       <div className="app">
         {screen !== "opening" && screen !== "intro" && (
-          <HUD
-            xp={xpEarned}
-            energy={energy}
-            energyMax={5}
-            progress={progress}
-            onJump={go}
-            isDark={isDark}
-            onToggleTheme={toggleTheme}
-            isMuted={isMuted}
-            onToggleMute={toggleMute}
-            onExit={handleExit}
-          />
+          <>
+            <HUD
+              xp={xpEarned}
+              energy={energy}
+              energyMax={5}
+              progress={progress}
+              onJump={go}
+              isDark={isDark}
+              onToggleTheme={toggleTheme}
+              isMuted={isMuted}
+              onToggleMute={toggleMute}
+              onExit={handleExit}
+            />
+            {/* Only visible on landscape phones, where it replaces the HUD (expedition.css). */}
+            <PauseMenu
+              xp={xpEarned}
+              energy={energy}
+              energyMax={5}
+              progress={progress}
+              isDark={isDark}
+              onToggleTheme={toggleTheme}
+              isMuted={isMuted}
+              onToggleMute={toggleMute}
+              onExit={handleExit}
+            />
+          </>
         )}
 
         {(screen === "opening" || screen === "intro") && onExit && (

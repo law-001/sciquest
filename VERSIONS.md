@@ -1015,3 +1015,36 @@ Staged changes: fix(security): scope student data reads to owner/staff, add sect
 - Key terms are now a disclosure (`<details>`): open on desktop, folded on phones; opening scrolls them into view.
 - [animal-cell.md](docs/asset-prompts/animal-cell.md): added the Level 1 SVG sheet brief (ids, cell sizes, anchors, palette, rules).
 - Commit: Vector dog room and phone portrait layout for the Animal Cell game
+
+## VERSION_147
+- Mystery Lab, landscape phones (≤ 520px tall): new layout block at the end of [expedition.css](src/games/mystery-lab/expedition.css), replacing the old map-only `max-height: 520px` rule. Phones in portrait already get the "rotate" overlay, so this is the phone layout.
+- Slim HUD (labels hidden, smaller pills) and compact screen headers (eyebrow hidden, 17px title, 44px buttons). Notch / home-bar safe-area padding on the HUD and page gutters.
+- Observation + Lab screens (new `ml-fit` class): the scene card fills the height left under the header instead of a fixed 260–460px box that forced scrolling; the sidebar is 240px and scrolls on its own.
+- Lab bench: title shrinks, beakers and tool descriptions hide, all five tool cards sit in one row along the bottom of the bench (new hook classes `ml-lab-title`, `ml-tool-btn`, `ml-tool-art`, `ml-tool-label`, `ml-tool-desc`, `ml-lab-beaker` in [screens-c.jsx](src/games/mystery-lab/screens-c.jsx)).
+- Map fills the height beside a 220px journal; Evidence Board comic panels drop to 88px tall (`ml-comic-panel` in [screens-d.jsx](src/games/mystery-lab/screens-d.jsx)).
+- Commit: Fit Mystery Lab gameplay screens to landscape phone screens
+
+## VERSION_148
+- Mystery Lab is now drawn entirely in SVG. Every PNG it loaded (~65 files, 31 MB: clues, map sprites, ponds, lab bench + tools, mini-game props, intro cutscenes, opening map, title lockup, button icons, Detective Hoot) is redrawn as flat two-tone vector React components in the new [art/](src/games/mystery-lab/art/) folder: `clues.jsx`, `nature.jsx`, `buildings.jsx`, `lab.jsx`, `scenes.jsx`, `cutscenes.jsx`, `opening.jsx`, plus the `Art.jsx` wrapper (`label` → `role="img"` + `aria-label`, otherwise `aria-hidden`).
+- Observation scene ([screens-b.jsx](src/games/mystery-lab/screens-b.jsx)) is one `<svg viewBox="0 0 1200 520">`. The backdrop bleeds far past the viewBox so any card shape is filled, and the clues are `<g role="button">` parts of the picture (keyboard: Tab + Enter/Space, dashed focus ring), so they scale with the scene and never drift. Clue positions live in `SCENE_CLUES` (scene units). Replaces `CLUE_POS`, `ClueWrapper`, `ClueSprite` and the PNG backdrop.
+- Swapped every `<img>`/`<image>`/CSS `url()` in [screens-a.jsx](src/games/mystery-lab/screens-a.jsx), [screens-c.jsx](src/games/mystery-lab/screens-c.jsx), [ExpeditionMap.jsx](src/games/mystery-lab/ExpeditionMap.jsx) (`WorldSprite` is now a name → component map) and [world.jsx](src/games/mystery-lab/world.jsx). Cover/top-anchored crops use `preserveAspectRatio`; CSS gains `aspect-ratio` where elements size from one side, `img` selectors now target `svg` / `.ml-world-sprite`, and the dead `--opening-map` variable is gone.
+- Deleted `public/games/mystery-lab/` (all PNGs, `PROMPTS.md`, `preview.html`). [mystery-lab-lab-tent.md](docs/asset-prompts/mystery-lab-lab-tent.md) marked superseded.
+- Commit: Redraw all Mystery Lab art as responsive inline SVG and drop the PNG assets
+
+## VERSION_149
+- Mystery Lab: put the opening screen and the four intro cutscenes back on their original PNG art (the SVG redraw is only wanted for gameplay). [screens-a.jsx](src/games/mystery-lab/screens-a.jsx) and the cutscene/opening/Hoot rules in [styles.css](src/games/mystery-lab/styles.css) are back to their pre-VERSION_148 state, and the 18 PNGs they load (`cutscene/*`, `detective-hoot.png`, opening map, title lockup, button icons) are restored under `public/games/mystery-lab/`.
+- Removed the now-unused `art/cutscenes.jsx`, `art/opening.jsx` and `DaisyShape` in [nature.jsx](src/games/mystery-lab/art/nature.jsx). Map, observation, lab and mini-game art stay SVG.
+- Commit: Restore original PNG intro and cutscenes in Mystery Lab, keep SVG gameplay art
+
+## VERSION_150
+- Mystery Lab, landscape phones (≤ 520px tall): the top nav bar (HUD) is hidden and a round pause button sits in the top-right corner instead, same look as the Quake Ready / Food Chain pause button (two bars, 44px tap target). It opens a "PAUSED" menu (native `<dialog>`: Esc closes, focus is trapped and returned) with the HUD's info and controls: tests left, XP, case progress, Resume, Sound on/off, Light/Dark mode, Exit game.
+- New `PauseMenu` in [shared.jsx](src/games/mystery-lab/shared.jsx) (+ `logOut` icon), rendered next to the HUD in [index.jsx](src/games/mystery-lab/index.jsx) on gameplay screens only (not the opening/intro). Styles + the phone swap in [expedition.css](src/games/mystery-lab/expedition.css); screens get a 54px right gutter on phones so the button never covers their own buttons. Removed the now-unused slim-HUD phone rules. Desktop/tablet unchanged.
+- Commit: Replace Mystery Lab top bar with a pause button and menu on landscape phones
+
+## VERSION_151
+- Mystery Lab: removed the purple/blue/yellow oil-sheen stripes from the polluted pond art (`PondPollutedShape` in [scenes.jsx](src/games/mystery-lab/art/scenes.jsx)) — affects the Pond A observation scene and the case-report pond.
+- Commit: Remove oil-sheen stripes from Mystery Lab polluted pond
+
+## VERSION_152
+- Mystery Lab observation scene: re-spaced the clues so they sit where they make sense and stop crowding the reeds and pond rim (`SCENE_CLUES` in [screens-b.jsx](src/games/mystery-lab/screens-b.jsx)). Pond A: chemical vapour rises off the water at the left, dead fish float mid-pond (bigger), the murky patch sits where the factory sludge flows in, the thermometer is staked in the right bank. Pond B: clear-water ripples upper-left, healthy fish mid-pond (bigger), thermometer on the right bank. Drain pipe unchanged.
+- Commit: Re-space Mystery Lab observation clues across the pond

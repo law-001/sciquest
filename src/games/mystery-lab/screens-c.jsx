@@ -5,6 +5,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { mlAudio } from "./audio.js";
 import { DetectiveHoot, Lucide, NotebookBadge } from "./shared.jsx";
 import { HYPOTHESES } from "./screens-b.jsx";
+import { BenchBeakerArt, BenchSurfaceArt, MicroContaminantArt, MicroContaminantFoundArt, MicroFieldArt, MicroscopeToolArt, OxygenProbeToolArt, PhJarArt, PhStripArt, PhStripToolArt, PollutionVialToolArt, TempBeakerGlassArt, TempThermometerArt, TentCanopyArt, ThermometerToolArt, VialArt } from "./art/lab.jsx";
 
 /* ===== Screen 6: Lab Tent ===== */
 const TESTS = [
@@ -126,7 +127,7 @@ function LabScreen({ go, energy, setEnergy, experiments, addExperiment, hypothes
   };
 
   return (
-    <div data-screen-label="06 Lab Tent" className="col gap-4">
+    <div data-screen-label="06 Lab Tent" className="col gap-4 ml-fit">
       <div className="row between head" style={{ alignItems: "center" }}>
         <div>
           <div className="uppercase-eyebrow">Phase 4 · Experiment</div>
@@ -149,13 +150,15 @@ function LabScreen({ go, energy, setEnergy, experiments, addExperiment, hypothes
           background: "linear-gradient(180deg, #fef3c7 0%, #fed7aa 70%, #f97316 100%)",
           minHeight: "clamp(360px, 60vh, 460px)",
         }}>
-          <img src={`${import.meta.env.BASE_URL}games/mystery-lab/art/tent-canopy.png`} alt="" aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: 80, objectFit: "cover", objectPosition: "top", pointerEvents: "none" }} />
+          <TentCanopyArt preserveAspectRatio="xMidYMin slice" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: 80, pointerEvents: "none" }} />
 
           {/* Bench surface */}
-          <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "min(360px, 72%)", backgroundImage: `url(${import.meta.env.BASE_URL}games/mystery-lab/art/bench-surface.png)`, backgroundSize: "cover", backgroundPosition: "center", borderTop: "4px solid #5b4530" }} />
+          <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "min(360px, 72%)", borderTop: "4px solid #5b4530" }}>
+            <BenchSurfaceArt preserveAspectRatio="xMidYMid slice" style={{ display: "block", width: "100%", height: "100%" }} />
+          </div>
 
           {/* Title above tools */}
-          <div style={{ position: "absolute", top: 24, left: 32, right: 32, zIndex: 2 }}>
+          <div className="ml-lab-title" style={{ position: "absolute", top: 24, left: 32, right: 32, zIndex: 2 }}>
             <div className="tag" style={{ background: "#1c1410", color: "#fde047" }}>
               <Lucide name="flask" size={12} /> 5 tests available
             </div>
@@ -175,7 +178,7 @@ function LabScreen({ go, energy, setEnergy, experiments, addExperiment, hypothes
                   key={t.id}
                   onClick={() => can && startTest(t)}
                   disabled={!can}
-                  className="card"
+                  className="card ml-tool-btn"
                   style={{
                     background: done ? "var(--teal-50, #f0fdfa)" : "var(--bg-elev)",
                     border: done ? "2px solid var(--teal-500)" : "1.5px solid var(--line)",
@@ -190,10 +193,10 @@ function LabScreen({ go, energy, setEnergy, experiments, addExperiment, hypothes
                   onMouseLeave={e => can && (e.currentTarget.style.transform = "")}
                 >
                   <LabTool test={t} />
-                  <div style={{ marginTop: 12, fontFamily: "Trebuchet MS, system-ui, sans-serif", fontWeight: 900, fontSize: 14, color: done ? "var(--teal-700)" : "var(--text)" }}>
+                  <div className="ml-tool-label" style={{ marginTop: 12, fontFamily: "Trebuchet MS, system-ui, sans-serif", fontWeight: 900, fontSize: 14, color: done ? "var(--teal-700)" : "var(--text)" }}>
                     {t.label}
                   </div>
-                  <div className="text-soft" style={{ fontSize: 11, fontWeight: 600 }}>{done ? "✓ completed" : t.desc}</div>
+                  <div className="text-soft ml-tool-desc" style={{ fontSize: 11, fontWeight: 600 }}>{done ? "✓ completed" : t.desc}</div>
                   <div style={{
                     position: "absolute", top: 8, right: 8,
                     fontSize: 10, fontWeight: 800, padding: "2px 7px",
@@ -210,11 +213,11 @@ function LabScreen({ go, energy, setEnergy, experiments, addExperiment, hypothes
           </div>
 
           {/* Bubbling beaker decoration */}
-          <div style={{ position: "absolute", left: 24, top: 130, zIndex: 1 }}>
-            <img src={`${import.meta.env.BASE_URL}games/mystery-lab/art/bench-beaker-teal.png`} alt="" aria-hidden="true" style={{ width: 56, height: 90, objectFit: "contain" }} />
+          <div className="ml-lab-beaker" style={{ position: "absolute", left: 24, top: 130, zIndex: 1 }}>
+            <BenchBeakerArt liquid="#2bb3a3" style={{ display: "block", width: 56, height: 90 }} />
           </div>
-          <div style={{ position: "absolute", right: 24, top: 110, zIndex: 1 }}>
-            <img src={`${import.meta.env.BASE_URL}games/mystery-lab/art/bench-beaker-orange.png`} alt="" aria-hidden="true" style={{ width: 40, height: 70, objectFit: "contain" }} />
+          <div className="ml-lab-beaker" style={{ position: "absolute", right: 24, top: 110, zIndex: 1 }}>
+            <BenchBeakerArt liquid="#f5861f" style={{ display: "block", width: 40, height: 70 }} />
           </div>
         </div>
 
@@ -305,17 +308,17 @@ function Beaker({ color = "#14b8a6", small = false }) {
 }
 
 function LabToolWrap({ children }) {
-  return <div style={{ height: 90, display: "grid", placeItems: "center", position: "relative" }}>{children}</div>;
+  return <div className="ml-tool-art" style={{ height: 90, display: "grid", placeItems: "center", position: "relative" }}>{children}</div>;
 }
 
 const TOOL_ART = {
-  ph: "tool-ph-strip.png", oxygen: "tool-oxygen-probe.png", temp: "tool-thermometer.png",
-  pollution: "tool-pollution-vial.png", micro: "tool-microscope.png",
+  ph: PhStripToolArt, oxygen: OxygenProbeToolArt, temp: ThermometerToolArt,
+  pollution: PollutionVialToolArt, micro: MicroscopeToolArt,
 };
 
 function LabTool({ test }) {
-  const file = TOOL_ART[test.id];
-  return file ? <LabToolWrap><img src={`${import.meta.env.BASE_URL}games/mystery-lab/art/${file}`} alt="" draggable="false" style={{ maxWidth: 76, maxHeight: 82, objectFit: "contain" }} /></LabToolWrap> : null;
+  const ToolArt = TOOL_ART[test.id];
+  return ToolArt ? <LabToolWrap><ToolArt style={{ display: "block", width: 76, height: 82 }} /></LabToolWrap> : null;
 }
 
 function PHStrip({ color }) {
@@ -354,8 +357,8 @@ function Thermometer() {
   );
 }
 function PollutionTube({ color = "#f97316" }) {
-  const vial = color === "#8b5cf6" ? "vial-acid.png" : color === "#dc2626" ? "vial-thermal.png" : "vial-metal.png";
-  return <img src={`${import.meta.env.BASE_URL}games/mystery-lab/art/${vial}`} alt="Pond water sample vial" style={{ width: 60, height: 84, objectFit: "contain" }} />;
+  const kind = color === "#8b5cf6" ? "acid" : color === "#dc2626" ? "thermal" : "metal";
+  return <VialArt kind={kind} label="Pond water sample vial" style={{ display: "block", width: 60, height: 84 }} />;
 }
 function Microscope() {
   return (
@@ -373,6 +376,7 @@ function Microscope() {
 
 /* Mini-game popup */
 function TestMiniGame({ test, phase, onComplete, onClose }) {
+  const HeaderToolArt = TOOL_ART[test.id];
   return (
     <div style={{
       position: "fixed", inset: 0,
@@ -396,7 +400,7 @@ function TestMiniGame({ test, phase, onComplete, onClose }) {
             <h3 style={{ fontSize: 20, margin: 0 }}>{test.label}</h3>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <img src={`${import.meta.env.BASE_URL}games/mystery-lab/art/${TOOL_ART[test.id]}`} alt="" draggable="false" style={{ width: 44, height: 44, objectFit: "contain", filter: "drop-shadow(0 2px 0 rgba(0,0,0,0.12))" }} />
+            {HeaderToolArt && <HeaderToolArt style={{ display: "block", width: 44, height: 44, filter: "drop-shadow(0 2px 0 rgba(0,0,0,0.12))" }} />}
             <button onClick={onClose} className="btn icon ghost" style={{ background: "rgba(255,255,255,0.15)", border: 0, color: "white" }}>
               <Lucide name="x" size={18} />
             </button>
@@ -503,7 +507,7 @@ function PHMiniGame({ onDone }) {
     }
   };
 
-  const stripAsset = dipProgress < 30 ? "ph-strip-dry.png" : dipProgress < 70 ? "ph-strip-wet.png" : "ph-strip-acidic.png";
+  const stripState = dipProgress < 30 ? "dry" : dipProgress < 70 ? "wet" : "acidic";
   const stripTopPx = dipProgress * 1.15;
 
   /* ── PHASE 1: DIP ── */
@@ -548,7 +552,7 @@ function PHMiniGame({ onDone }) {
           {/* Jar + strip */}
           <div style={{ position: "relative", height: jarH, width: isCompact ? 120 : "100%", flexShrink: 0, display: "flex", justifyContent: "center", overflow: "hidden" }}>
             <div style={{ position: "absolute", bottom: 0, left: "50%", transform: "translateX(-50%)" }}>
-              <img src={`${import.meta.env.BASE_URL}games/mystery-lab/art/ph-jar.png`} alt="Pond A water sample" style={{ width: 110, height: 140, objectFit: "contain" }} />
+              <PhJarArt label="Pond A water sample" style={{ display: "block", width: 110, height: 140 }} />
             </div>
             <div style={{
               position: "absolute",
@@ -558,7 +562,7 @@ function PHMiniGame({ onDone }) {
               zIndex: 10,
               pointerEvents: "none",
             }}>
-              <img src={`${import.meta.env.BASE_URL}games/mystery-lab/art/${stripAsset}`} alt="pH strip" style={{ width: 28, height: 88, objectFit: "contain" }} />
+              <PhStripArt state={stripState} label="pH strip" style={{ display: "block", width: 28, height: 88 }} />
             </div>
           </div>
 
@@ -596,7 +600,7 @@ function PHMiniGame({ onDone }) {
 
       <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 16 }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, flexShrink: 0 }}>
-          <img src={`${import.meta.env.BASE_URL}games/mystery-lab/art/ph-strip-acidic.png`} alt="Acidic pH strip" style={{ width: 32, height: 84, objectFit: "contain" }} />
+          <PhStripArt state="acidic" label="Acidic pH strip" style={{ display: "block", width: 32, height: 84 }} />
           <span style={{ fontFamily: "Trebuchet MS, system-ui, sans-serif", fontWeight: 800, fontSize: 11, color: "#f97316" }}>Your strip</span>
         </div>
 
@@ -795,14 +799,14 @@ function getTempColor(temp) {
 }
 
 function DragThermometer({ scale = 1 }) {
-  return <img src={`${import.meta.env.BASE_URL}games/mystery-lab/art/temp-thermometer.png`} alt="Thermometer" draggable="false" style={{ display: "block", width: Math.round(38 * scale), height: Math.round(106 * scale), objectFit: "contain" }} />;
+  return <TempThermometerArt label="Thermometer" style={{ display: "block", width: Math.round(38 * scale), height: Math.round(106 * scale) }} />;
 }
 
 function ContainerBeaker({ waterColor, dipping, isDone, scale = 1 }) {
   const w = Math.round(90 * scale), h = Math.round(122 * scale);
   return (
     <svg width={w} height={h} viewBox="0 0 90 122" style={{ overflow: "visible", display: "block" }}>
-      {/* Water + dipped thermometer sit behind the glass PNG: its body is translucent so they show
+      {/* Water + dipped thermometer sit behind the glass art: its body is translucent so they show
           through, and its opaque lid hides where the thermometer enters. Glass interior ≈ x 18–73, y 56–110. */}
       <rect x="18" y="72" width="55" height="38" rx="6" fill={waterColor} opacity="0.85" />
       {dipping && (
@@ -816,7 +820,7 @@ function ContainerBeaker({ waterColor, dipping, isDone, scale = 1 }) {
           </ellipse>
         </>
       )}
-      <image href={`${import.meta.env.BASE_URL}games/mystery-lab/art/temp-beaker-glass.png`} x="0" y="25" width="90" height="97" />
+      <TempBeakerGlassArt x="0" y="25" width="90" height="97" />
       {isDone && (
         <>
           <circle cx="78" cy="46" r="13" fill="#22c55e" stroke="white" strokeWidth="2" />
@@ -1296,7 +1300,7 @@ const MICRO_TARGETS = [
 ];
 
 function MetallicVirus({ size = 44 }) {
-  return <img src={`${import.meta.env.BASE_URL}games/mystery-lab/art/micro-contaminant.png`} alt="Metallic contaminant" draggable="false" style={{ width: size, height: size, display: "block", objectFit: "contain" }} />;
+  return <MicroContaminantArt label="Metallic contaminant" style={{ width: size, height: size, display: "block" }} />;
 }
 
 function MicroMiniGame({ onDone }) {
@@ -1347,10 +1351,10 @@ function MicroMiniGame({ onDone }) {
         aspectRatio: "1.6",
         maxHeight: "min(340px, 42vh)",
         borderRadius: 999,
-        background: `url(${import.meta.env.BASE_URL}games/mystery-lab/art/micro-field.png) center / 100% 100% no-repeat`,
         border: "none",
         overflow: "hidden",
       }}>
+        <MicroFieldArt preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
         {MICRO_TARGETS.map((_, i) => {
           const got = found.includes(i);
           const pos = positions[i];
@@ -1369,7 +1373,7 @@ function MicroMiniGame({ onDone }) {
               }}
             >
               {got ? (
-                <img src={`${import.meta.env.BASE_URL}games/mystery-lab/art/micro-contaminant-found.png`} alt="Contaminant found" draggable="false" style={{ width: vDim, height: vDim, objectFit: "contain" }} />
+                <MicroContaminantFoundArt label="Contaminant found" style={{ display: "block", width: vDim, height: vDim }} />
               ) : (
                 <MetallicVirus size={vDim} />
               )}

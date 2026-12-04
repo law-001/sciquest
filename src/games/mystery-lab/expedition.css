@@ -39,7 +39,7 @@
 .mystery-lab-root .ml-world { width: 100%; height: 100%; position: relative; flex-shrink: 0; transition: filter .6s; container-type: size; }
 .mystery-lab-root .ml-world[data-night="true"] { filter: brightness(.69) saturate(.8); }
 .mystery-lab-root .ml-terrain, .mystery-lab-root .ml-scenery { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.mystery-lab-root .ml-world-sprite { display: block; object-fit: contain; user-select: none; }
+.mystery-lab-root .ml-world-sprite { display: block; user-select: none; }
 .mystery-lab-root .ml-scenery .ml-world-sprite { position: absolute; transform: translate(-50%, -80%); }
 .mystery-lab-root .ml-map-heading { position: absolute; z-index: 3; left: 24px; top: 20px; pointer-events: none; color: #284b3b; }
 .mystery-lab-root .ml-map-heading > span { font: 800 10px 'Trebuchet MS', system-ui, sans-serif; letter-spacing: .19em; }
@@ -47,10 +47,10 @@
 .mystery-lab-root .ml-map-heading p { font-size: 11px; margin: 0; font-weight: 600; }
 .mystery-lab-root .ml-compass { position: absolute; right: 20px; top: 20px; z-index: 3; display: grid; justify-items: center; gap: 5px; color: #375345; font-size: 10px; font-weight: 800; }
 .mystery-lab-root .ml-location { position: absolute; transform: translate(-50%, -50%); border: 0; background: none; padding: 0; cursor: pointer; z-index: 2; outline-offset: 0; }
-.mystery-lab-root .ml-location > img { width: 100%; aspect-ratio: 1; transition: transform .2s; }
-.mystery-lab-root .ml-location[aria-label^="Pond"] > img { aspect-ratio: 1.8; }
-.mystery-lab-root .ml-location:hover:not(:disabled) > img { transform: translateY(-4px); }
-.mystery-lab-root .ml-location:active:not(:disabled) > img { transform: translateY(1px); }
+.mystery-lab-root .ml-location > .ml-world-sprite { width: 100%; aspect-ratio: 1; transition: transform .2s; }
+.mystery-lab-root .ml-location[aria-label^="Pond"] > .ml-world-sprite { aspect-ratio: 1.8; }
+.mystery-lab-root .ml-location:hover:not(:disabled) > .ml-world-sprite { transform: translateY(-4px); }
+.mystery-lab-root .ml-location:active:not(:disabled) > .ml-world-sprite { transform: translateY(1px); }
 .mystery-lab-root .ml-location:disabled { cursor: not-allowed; }
 .mystery-lab-root .ml-location-label { position: absolute; top: 94%; left: 50%; transform: translateX(-50%); background: #fff9e6; color: #294939; border: 1px solid #8b9d73; border-radius: 8px; padding: 6px 11px; box-shadow: 0 3px 0 #536c3830; white-space: nowrap; min-width: 104px; }
 .mystery-lab-root .ml-location-name { display: flex; align-items: center; justify-content: center; gap: 5px; font: 900 13px 'Trebuchet MS', system-ui, sans-serif; }
@@ -118,9 +118,117 @@
   .mystery-lab-root .ml-location-label small { font-size: 8px; }
   .mystery-lab-root .ml-map-sidebar > button { min-height: 44px; }
 }
-@media (max-height: 520px) {
+/* ===== Pause button + menu (PauseMenu in shared.jsx) =====
+   Hidden by default; the landscape-phone block below swaps the HUD for it. Mirrors the
+   Quake Ready / Food Chain pause button (round, two bars) and their PAUSED modal. */
+.mystery-lab-root .ml-pause-btn {
+  display: none; position: absolute; z-index: 50;
+  top: max(6px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right));
+  width: 44px; height: 44px; place-items: center; padding: 0;
+  border-radius: 50%; border: 1px solid var(--line); background: var(--bg-elev); color: var(--text-soft);
+  box-shadow: 0 4px 12px rgba(28, 20, 16, .14);
+  transition: background .15s, transform .15s;
+}
+.mystery-lab-root .ml-pause-btn:hover { background: var(--bg-paper); transform: translateY(-1px); }
+.mystery-lab-root .ml-pause-btn:focus-visible { outline: 3px solid var(--orange-700); outline-offset: 2px; }
+.mystery-lab-root .ml-pause-menu {
+  --danger-soft: #fbe0d6; --danger-ink: #bd3a1f;
+  padding: 0; border: 0; border-radius: 22px;
+  width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); overflow-y: auto;
+  background: var(--bg-elev); color: var(--text);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .4);
+}
+.mystery-lab-root[data-theme="dark"] .ml-pause-menu { --danger-soft: rgba(220, 38, 38, .18); --danger-ink: #f8a08a; }
+.mystery-lab-root .ml-pause-menu::backdrop { background: rgba(28, 22, 14, .5); backdrop-filter: blur(3px); }
+.mystery-lab-root .ml-pause-accent { height: 8px; background: linear-gradient(90deg, var(--orange-500), var(--yellow-400) 55%, var(--teal-500)); }
+.mystery-lab-root .ml-pause-body { padding: 18px 22px 20px; }
+.mystery-lab-root .ml-pause-kicker { font-size: 12px; font-weight: 900; letter-spacing: .14em; color: var(--orange-700); }
+.mystery-lab-root[data-theme="dark"] .ml-pause-kicker { color: var(--orange-500); }
+.mystery-lab-root .ml-pause-title { font-size: 22px; line-height: 1.1; margin: 4px 0 12px; }
+.mystery-lab-root .ml-pause-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.mystery-lab-root .ml-pause-stat { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 10px; background: var(--bg); font-size: 13px; font-weight: 800; }
+.mystery-lab-root .ml-pause-bar { display: block; width: 56px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.mystery-lab-root .ml-pause-bar > span { display: block; height: 100%; background: #739d69; }
+.mystery-lab-root .ml-pause-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.mystery-lab-root .ml-pause-action {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px;
+  border: 0; border-radius: 999px; font-weight: 800; font-size: 14px; cursor: pointer;
+  transition: filter .15s, transform .15s;
+}
+.mystery-lab-root .ml-pause-action:hover { filter: brightness(.96); transform: translateY(-1px); }
+.mystery-lab-root .ml-pause-action:focus-visible { outline: 3px solid var(--orange-700); outline-offset: 2px; }
+.mystery-lab-root .ml-pause-action.tone-primary { background: var(--orange-700); color: #fff; }
+.mystery-lab-root .ml-pause-action.tone-mute { background: var(--bg); color: var(--text-soft); }
+.mystery-lab-root .ml-pause-action.tone-warn { background: var(--yellow-100); color: var(--text); }
+.mystery-lab-root .ml-pause-action.tone-danger { background: var(--danger-soft); color: var(--danger-ink); }
+
+/* ===== Landscape phones (≤520px tall) =====
+   Portrait phones get the "rotate your device" overlay, so this IS the phone layout.
+   Height is the scarce axis: pause button instead of the HUD, compact headers, sidebars that scroll on their own,
+   and the scene/map card stretches into whatever height is left — no page scrolling.
+   This file loads after styles.css, so these beat its ≤767px rules on narrow landscape phones. */
+@media (max-height: 520px) and (orientation: landscape) {
+  /* Page gutters — the notch/island sits on a side edge, the home bar along the bottom. */
+  .mystery-lab-root .screen:not(.full-bleed) {
+    padding: 8px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+
+  /* No HUD on phones: a pause button in the top-right corner opens the same controls.
+     The 54px right gutter is the button's lane, so it never covers a screen's own buttons. */
+  .mystery-lab-root .hud { display: none; }
+  .mystery-lab-root .ml-pause-btn { display: grid; }
+  .mystery-lab-root .screen:not(.full-bleed) { padding-right: calc(max(10px, env(safe-area-inset-right)) + 54px); }
+
+  /* Screen header (title + actions) — fits on one row. */
+  .mystery-lab-root .row.between.head { gap: 8px; }
+  .mystery-lab-root .row.between.head > *:first-child { flex-basis: 180px; }
+  .mystery-lab-root .head .uppercase-eyebrow { display: none; }
+  .mystery-lab-root .head .title-xl { font-size: 17px; }
+  .mystery-lab-root .head .btn { padding: 8px 12px; font-size: 13px; min-height: 44px; }
+
+  /* Two-column game screens keep the sidebar beside the scene, just slimmer. */
+  .mystery-lab-root .ml-2col-grid { grid-template-columns: minmax(0, 1fr) 240px !important; gap: 10px !important; }
+  .mystery-lab-root .ml-game-sidebar { max-height: none; min-height: 0; overflow-y: auto; gap: 8px; }
+
+  /* Observation + Lab (.ml-fit): the scene card fills the height under the header.
+     min-height 200px is the floor — below that the page scrolls instead of squashing. */
+  .mystery-lab-root .screen:has(> .ml-fit) { display: flex; flex-direction: column; }
+  .mystery-lab-root .ml-fit { flex: 1; min-height: 0; gap: 8px; }
+  .mystery-lab-root .ml-fit > .ml-2col-grid { flex: 1; min-height: 200px; grid-template-rows: minmax(0, 1fr); }
+  .mystery-lab-root .ml-fit .ml-scene-card { height: auto !important; min-height: 0 !important; }
+
+  /* Lab bench: smaller title + tool cards so all tools sit in one row on the short bench. */
+  .mystery-lab-root .ml-lab-title { top: 10px !important; left: 14px !important; right: 14px !important; }
+  .mystery-lab-root .ml-lab-title h3 { font-size: 18px !important; margin-top: 4px !important; }
+  .mystery-lab-root .ml-lab-title p,
+  .mystery-lab-root .ml-lab-beaker,
+  .mystery-lab-root .ml-tool-desc { display: none; }
+  .mystery-lab-root .ml-tools-row {
+    top: auto !important; bottom: 10px !important; left: 10px !important; right: 10px !important;
+    gap: 6px !important;
+    grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  }
+  .mystery-lab-root .ml-tool-btn { padding: 6px !important; }
+  .mystery-lab-root .ml-tool-art { height: 44px !important; }
+  .mystery-lab-root .ml-tool-art svg { max-width: 48px !important; max-height: 40px !important; }
+  .mystery-lab-root .ml-tool-label { margin-top: 4px !important; font-size: 11px !important; }
+
+  /* Evidence board: shorter comic panels so the clue cards come into view sooner. */
+  .mystery-lab-root .ml-comic-panel { height: 88px !important; }
+
+  /* Map fills the height beside a slimmer journal; scrolls only if shorter than 220px. */
   .mystery-lab-root .screen.no-scroll:has(.ml-map-grid) { overflow-y: auto; }
-  .mystery-lab-root .ml-map-grid { flex: none; height: auto; min-height: 360px; }
+  .mystery-lab-root .ml-map-grid { flex: 1; height: auto !important; min-height: 220px; grid-template-columns: minmax(0, 1fr) 220px !important; grid-template-rows: minmax(0, 1fr); gap: 10px; }
+  .mystery-lab-root .ml-map-card { height: auto !important; min-height: 0 !important; }
+  .mystery-lab-root .ml-expedition { min-height: 0; }
+  .mystery-lab-root .ml-map-sidebar { max-height: none; gap: 8px; }
+  .mystery-lab-root .ml-mission-journal { padding: 12px !important; }
+  .mystery-lab-root .ml-mission-journal li { padding: 6px 0; font-size: 12px !important; }
+  .mystery-lab-root .ml-map-heading { left: 12px; top: 8px; }
+  .mystery-lab-root .ml-map-heading h2 { font-size: 20px; }
+  .mystery-lab-root .ml-map-heading p { display: none; }
+  .mystery-lab-root .ml-map-legend { gap: 10px; font-size: 9px; padding: 6px 10px; }
+  .mystery-lab-root .ml-map-legend span:last-child { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mystery-lab-root *, .mystery-lab-root *::before, .mystery-lab-root *::after { animation: none !important; transition: none !important; }
