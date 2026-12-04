@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 360" width="440" height="360">
+  <!-- Animal Cell, Level 1 — the dog. Four 220 x 180 cells, paws on y = 172,
+       same body scale in every pose so the game can swap them in place.
+       ids: dog-active, dog-idle, dog-tired, dog-collapsed. -->
+  <defs>
+    <symbol id="dog-active" viewBox="0 0 220 180">
+      <g stroke-linecap="round" stroke-linejoin="round" transform="translate(-6 0)">
+        <g fill="none">
+          <path d="M88 110 L102 134 L98 154" stroke="#86552F" stroke-width="17"/>
+          <path d="M88 110 L102 134 L98 154" stroke="#C08550" stroke-width="11"/>
+          <path d="M158 110 L150 160" stroke="#86552F" stroke-width="17"/>
+          <path d="M158 110 L150 160" stroke="#C08550" stroke-width="11"/>
+        </g>
+        <ellipse cx="103" cy="158" rx="9.5" ry="5.5" fill="#C08550" stroke="#86552F" stroke-width="3"/>
+        <ellipse cx="155" cy="165" rx="9.5" ry="5.5" fill="#C08550" stroke="#86552F" stroke-width="3"/>
+        <path d="M62 76 C48 70 38 56 36 38 C35 30 36 24 40 20 C44 26 46 34 48 42 C52 56 60 64 68 70 Z" fill="#DCA46A" stroke="#86552F" stroke-width="3"/>
+        <g fill="none">
+          <path d="M72 112 L56 138 L46 160" stroke="#86552F" stroke-width="17"/>
+          <path d="M72 112 L56 138 L46 160" stroke="#DCA46A" stroke-width="11"/>
+          <path d="M146 112 L160 136 L174 146" stroke="#86552F" stroke-width="17"/>
+          <path d="M146 112 L160 136 L174 146" stroke="#DCA46A" stroke-width="11"/>
+        </g>
+        <ellipse cx="50" cy="165" rx="9.5" ry="5.5" fill="#DCA46A" stroke="#86552F" stroke-width="3"/>
+        <ellipse cx="179" cy="148" rx="9.5" ry="5.5" fill="#DCA46A" stroke="#86552F" stroke-width="3"/>
+        <path d="M64 70 C90 64 120 63 140 63 C148 56 153 46 160 40 L184 58 C191 76 188 100 178 114 C170 124 154 126 142 121 C128 114 112 108 98 110 C86 112 80 120 70 122 C58 124 48 116 47 102 C46 86 50 74 64 70 Z" fill="#DCA46A" stroke="#86552F" stroke-width="3"/>
+        <path d="M98 80 C88 90 86 106 90 116" fill="none" stroke="#86552F" stroke-width="1.8" opacity="0.55"/>
+        <path d="M170 64 C182 76 184 100 174 114 C166 122 152 120 152 110 C154 96 160 80 162 66 Z" fill="#F6DDB8"/>
+        <g transform="matrix(1.08 0 0 1.08 -13.6 -3.7)">
+          <path d="M156 42 C157 27 175 19 188 25 C193 28 195 33 199 35 C206 37 214 40 216 47 C217 54 212 59 205 60 C198 62 190 62 183 60 C173 65 160 61 157 52 C155 48 155 45 156 42 Z" fill="#DCA46A" stroke="#86552F" stroke-width="2.8"/>
+          <path d="M188 50 C196 47 210 49 214 54 C210 60 200 61 190 59 C185 57 185 52 188 50 Z" fill="#F6DDB8"/>
+          <path d="M166 30 C158 26 148 30 146 40 C145 48 150 52 156 48 C162 44 168 38 172 34 C171 31 169 30 166 30 Z" fill="#C08550" stroke="#86552F" stroke-width="2.8"/>
+          <circle cx="186" cy="38" r="3.2" fill="#3A2A24"/>
+          <circle cx="187.2" cy="36.8" r="1.1" fill="#FFFFFF"/>
+          <path d="M200 58 C201 66 208 67 209 59 Z" fill="#E9837F" stroke="#86552F" stroke-width="1.5"/>
+          <path d="M212 53 C206 60 197 60 192 55" fill="none" stroke="#86552F" stroke-width="2.1"/>
+          <ellipse cx="213" cy="44" rx="5" ry="4" fill="#3A2A24"/>
+          <circle cx="211.5" cy="42.5" r="1.2" fill="#FFFFFF" opacity="0.6"/>
+        </g>
+      </g>
+    </symbol>
+
+    <symbol id="dog-idle" viewBox="0 0 220 180">
+      <g stroke-linecap="round" stroke-linejoin="round" transform="translate(-6 0)">
+        <g fill="none">
+          <path d="M90 110 L84 140 L88 160" stroke="#86552F" stroke-width="17"/>
+          <path d="M90 110 L84 140 L88 160" stroke="#C08550" stroke-width="11"/>
+          <path d="M160 110 L162 160" stroke="#86552F" stroke-width="17"/>
+          <path d="M160 110 L162 160" stroke="#C08550" stroke-width="11"/>
+        </g>
+        <ellipse cx="92" cy="165" rx="9.5" ry="5.5" fill="#C08550" stroke="#86552F" stroke-width="3"/>
+        <ellipse cx="166" cy="165" rx="9.5" ry="5.5" fill="#C08550" stroke="#86552F" stroke-width="3"/>
+        <path d="M62 76 C46 78 30 92 22 116 C18 128 18 136 22 140 C26 136 30 126 36 114 C44 98 54 90 64 88 Z" fill="#DCA46A" stroke="#86552F" stroke-width="3"/>
+        <g fill="none">
+          <path d="M74 112 L64 142 L68 160" stroke="#86552F" stroke-width="17"/>
+          <path d="M74 112 L64 142 L68 160" stroke="#DCA46A" stroke-width="11"/>
+          <path d="M146 112 L147 160" stroke="#86552F" stroke-width="17"/>
+          <path d="M146 112 L147 160" stroke="#DCA46A" stroke-width="11"/>
+        </g>
+        <ellipse cx="72" cy="165" rx="9.5" ry="5.5" fill="#DCA46A" stroke="#86552F" stroke-width="3"/>
+        <ellipse cx="151" cy="165" rx="9.5" ry="5.5" fill="#DCA46A" stroke="#86552F" stroke-width="3"/>
+        <path d="M64 70 C90 64 120 63 140 63 C148 56 153 46 160 40 L184 58 C191 76 188 100 178 114 C170 124 154 126 142 121 C128 114 112 108 98 110 C86 112 80 120 70 122 C58 124 48 116 47 102 C46 86 50 74 64 70 Z" fill="#DCA46A" stroke="#86552F" stroke-width="3"/>
+        <path d="M98 80 C88 90 86 106 90 116" fill="none" stroke="#86552F" stroke-width="1.8" opacity="0.55"/>
+        <path d="M170 64 C182 76 184 100 174 114 C166 122 152 120 152 110 C154 96 160 80 162 66 Z" fill="#F6DDB8"/>
+        <g transform="matrix(1.08 0 0 1.08 -13.6 -3.7)">
+          <path d="M156 42 C157 27 175 19 188 25 C193 28 195 33 199 35 C206 37 214 40 216 47 C217 54 212 59 205 60 C198 62 190 62 183 60 C173 65 160 61 157 52 C155 48 155 45 156 42 Z" fill="#DCA46A" stroke="#86552F" stroke-width="2.8"/>
+          <path d="M188 50 C196 47 210 49 214 54 C210 60 200 61 190 59 C185 57 185 52 188 50 Z" fill="#F6DDB8"/>
+          <path d="M166 30 C156 32 150 44 152 58 C153 66 160 68 164 62 C168 56 171 44 172 36 C171 32 169 30 166 30 Z" fill="#C08550" stroke="#86552F" stroke-width="2.8"/>
+          <circle cx="186" cy="38" r="3.2" fill="#3A2A24"/>
+          <circle cx="187.2" cy="36.8" r="1.1" fill="#FFFFFF"/>
+          <path d="M211 54 C206 58 199 58 194 55" fill="none" stroke="#86552F" stroke-width="2.1"/>
+          <ellipse cx="213" cy="44" rx="5" ry="4" fill="#3A2A24"/>
+          <circle cx="211.5" cy="42.5" r="1.2" fill="#FFFFFF" opacity="0.6"/>
+        </g>
+      </g>
+    </symbol>
+
+    <symbol id="dog-tired" viewBox="0 0 220 180">
+      <g stroke-linecap="round" stroke-linejoin="round">
+        <g fill="none">
+          <path d="M160 120 L162 160" stroke="#6A635A" stroke-width="17"/>
+          <path d="M160 120 L162 160" stroke="#918A7F" stroke-width="11"/>
+        </g>
+        <ellipse cx="166" cy="165" rx="9.5" ry="5.5" fill="#918A7F" stroke="#6A635A" stroke-width="3"/>
+        <path d="M64 164 C48 166 32 168 16 168 C12 168 10 166 12 164 C28 160 46 158 62 156 Z" fill="#ABA398" stroke="#6A635A" stroke-width="3"/>
+        <path d="M72 170 C56 166 52 146 58 130 C68 108 96 86 124 70 C132 65 140 62 148 62 L172 82 C172 100 166 116 160 128 C154 142 152 156 152 170 Z" fill="#ABA398" stroke="#6A635A" stroke-width="3"/>
+        <path d="M168 84 C172 102 166 120 158 132 C152 140 144 134 146 124 C148 112 152 98 156 86 Z" fill="#EEE5D6"/>
+        <ellipse cx="126" cy="166" rx="13" ry="5.5" fill="#ABA398" stroke="#6A635A" stroke-width="3"/>
+        <ellipse cx="92" cy="146" rx="30" ry="23" fill="#ABA398" stroke="#6A635A" stroke-width="3"/>
+        <g fill="none">
+          <path d="M147 124 L147 160" stroke="#6A635A" stroke-width="17"/>
+          <path d="M147 124 L147 160" stroke="#ABA398" stroke-width="11"/>
+        </g>
+        <ellipse cx="151" cy="165" rx="9.5" ry="5.5" fill="#ABA398" stroke="#6A635A" stroke-width="3"/>
+        <g transform="translate(-6 30) rotate(24 170 46) matrix(1.08 0 0 1.08 -13.6 -3.7)">
+          <path d="M156 42 C157 27 175 19 188 25 C193 28 195 33 199 35 C206 37 214 40 216 47 C217 54 212 59 205 60 C198 62 190 62 183 60 C173 65 160 61 157 52 C155 48 155 45 156 42 Z" fill="#ABA398" stroke="#6A635A" stroke-width="2.8"/>
+          <path d="M188 50 C196 47 210 49 214 54 C210 60 200 61 190 59 C185 57 185 52 188 50 Z" fill="#EEE5D6"/>
+          <path d="M166 30 C158 34 154 48 156 64 C157 70 163 71 166 66 C169 58 171 44 172 36 C171 32 169 30 166 30 Z" fill="#918A7F" stroke="#6A635A" stroke-width="2.8"/>
+          <path d="M182.5 39 A3.5 3.5 0 0 0 189.5 39 Z" fill="#3A3430"/>
+          <path d="M181 38.5 Q186 36 191 38.5" fill="none" stroke="#6A635A" stroke-width="2.1"/>
+          <path d="M191 30 Q186 30.5 181 33.5" fill="none" stroke="#6A635A" stroke-width="1.7"/>
+          <path d="M212 57 C206 55 199 56 194 59" fill="none" stroke="#6A635A" stroke-width="2.1"/>
+          <ellipse cx="213" cy="44" rx="5" ry="4" fill="#3A3430"/>
+        </g>
+      </g>
+    </symbol>
+
+    <symbol id="dog-collapsed" viewBox="0 0 220 180">
+      <g stroke-linecap="round" stroke-linejoin="round">
+        <g fill="none">
+          <path d="M62 152 L28 158" stroke="#6A635A" stroke-width="16"/>
+          <path d="M62 152 L28 158" stroke="#918A7F" stroke-width="10"/>
+          <path d="M146 152 L186 156" stroke="#6A635A" stroke-width="16"/>
+          <path d="M146 152 L186 156" stroke="#918A7F" stroke-width="10"/>
+        </g>
+        <ellipse cx="22" cy="159" rx="9" ry="5" fill="#918A7F" stroke="#6A635A" stroke-width="3"/>
+        <path d="M36 150 C24 150 14 154 6 160 C4 162 5 165 8 165 C18 162 28 160 38 160 Z" fill="#ABA398" stroke="#6A635A" stroke-width="3"/>
+        <path d="M34 170 C24 168 22 150 36 140 C56 124 104 118 138 126 C158 131 170 144 172 160 C173 166 172 170 168 170 Z" fill="#ABA398" stroke="#6A635A" stroke-width="3"/>
+        <path d="M58 138 C72 128 94 130 102 142 C106 152 98 162 84 165 C70 168 56 162 52 154 C50 148 52 142 58 138 Z" fill="#ABA398" stroke="#6A635A" stroke-width="3"/>
+        <path d="M112 166 C128 160 146 158 160 162 C150 168 128 170 112 166 Z" fill="#EEE5D6"/>
+        <g fill="none">
+          <path d="M58 162 L22 168" stroke="#6A635A" stroke-width="16"/>
+          <path d="M58 162 L22 168" stroke="#ABA398" stroke-width="10"/>
+          <path d="M150 162 L196 167" stroke="#6A635A" stroke-width="16"/>
+          <path d="M150 162 L196 167" stroke="#ABA398" stroke-width="10"/>
+        </g>
+        <ellipse cx="16" cy="168" rx="9" ry="5" fill="#ABA398" stroke="#6A635A" stroke-width="3"/>
+        <ellipse cx="202" cy="167" rx="9" ry="5" fill="#ABA398" stroke="#6A635A" stroke-width="3"/>
+        <g transform="translate(-8 102) rotate(10 170 46) matrix(1.08 0 0 1.08 -13.6 -3.7)">
+          <path d="M156 42 C157 27 175 19 188 25 C193 28 195 33 199 35 C206 37 214 40 216 47 C217 54 212 59 205 60 C198 62 190 62 183 60 C173 65 160 61 157 52 C155 48 155 45 156 42 Z" fill="#ABA398" stroke="#6A635A" stroke-width="2.8"/>
+          <path d="M188 50 C196 47 210 49 214 54 C210 60 200 61 190 59 C185 57 185 52 188 50 Z" fill="#EEE5D6"/>
+          <path d="M166 30 C156 36 152 50 158 62 C161 67 167 66 168 60 C170 52 172 42 172 36 C171 32 169 30 166 30 Z" fill="#918A7F" stroke="#6A635A" stroke-width="2.8"/>
+          <path d="M181 38 Q186 41.5 191 38" fill="none" stroke="#6A635A" stroke-width="2.1"/>
+          <path d="M212 56 C206 57 200 57 195 56" fill="none" stroke="#6A635A" stroke-width="1.9"/>
+          <ellipse cx="213" cy="44" rx="5" ry="4" fill="#3A3430"/>
+        </g>
+      </g>
+    </symbol>
+  </defs>
+
+  <use href="#dog-active" x="0" y="0" width="220" height="180"/>
+  <use href="#dog-idle" x="220" y="0" width="220" height="180"/>
+  <use href="#dog-tired" x="0" y="180" width="220" height="180"/>
+  <use href="#dog-collapsed" x="220" y="180" width="220" height="180"/>
+</svg>

@@ -11,8 +11,10 @@ import { FuelTheCell } from './FuelTheCell';
 import { LEVELS, getLevel } from './levels';
 import { WaterInOut } from './WaterInOut';
 // NOTE: the plant cell game's stylesheet (all scoped under .pc-root) styles
-// this game too, so both cell games share one look.
+// this game too, so both cell games share one look; ./styles.css holds the
+// few animal-only rules (scoped under .ac-root).
 import '../plant-cell/styles.css';
+import './styles.css';
 
 const GAME_ID = 'animal-cell';
 
@@ -146,7 +148,7 @@ export default function AnimalCellGame({
   }
 
   return (
-    <div className="pc-root">
+    <div className="pc-root ac-root">
       {body}
       {stage === 'results' && result && (
         <ResultsScreen level={level} result={result} onReplay={startLevel} onExit={backToLevels} />

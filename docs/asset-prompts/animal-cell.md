@@ -1,5 +1,13 @@
 # Codex asset prompt — Animal Cell: Power the Cell
 
+Two briefs live here:
+
+1. **Level 1's room — SVG, shipped.** Hand-drawn sprite sheets are already in
+   `public/games/animal-cell/art/`. A Codex pass may redraw them; keep every
+   id, cell size and anchor listed in [the room brief](#level-1-room--svg-sprite-sheets).
+2. **The cell view — raster, not yet made.** Everything from the next
+   paragraph down to the room brief.
+
 **Raster, matching the plant cell set.** The sibling game `plant-cell` ships
 painted PNGs; this game must look like the same artist made it. The game
 currently draws plain SVG shapes inline; each PNG below replaces one of them.
@@ -123,3 +131,68 @@ a stethoscope.
   editor metadata, no extra files.
 - Keep every sprite the same size and pose across its idle / active / damaged
   states so the game can cross-fade them.
+
+---
+
+## Level 1 room — SVG sprite sheets
+
+**Shipped as hand-drawn placeholders.** Level 1's outside view is one SVG
+scene ([AnimalView.jsx](../../src/games/animal-cell/AnimalView.jsx)) that
+references symbols in four sheets with `<use href="/games/animal-cell/art/<sheet>.svg#<id>">`.
+Its 320 × 220 viewBox holds the window, dog and bowl; the wall and floor are
+drawn in code and bleed past it, and the furniture stands just outside it, so
+a wide stage shows more room and a phone held upright crops to the middle.
+Redraw freely — but keep every id, cell size and anchor below, because the
+code places sprites by those numbers.
+
+### Where each sheet is consumed
+
+| Sheet · ids | Cell (viewBox) | Used at |
+|---|---|---|
+| `dog.svg` · `dog-active`, `dog-idle`, `dog-tired`, `dog-collapsed` | 220 × 180, paws on y = 172 in **every** pose | the dog `<use>` — [AnimalView.jsx](../../src/games/animal-cell/AnimalView.jsx) (`DOG_CELL`, `DOG`) |
+| `bowl.svg` · `bowl-empty`, `bowl-half`, `bowl-full` | 120 × 80, base on y = 76 | the bowl `<use>` (`BOWL`) |
+| `particles.svg` · `particle-food` | 32 × 32 | kibble rising from the bowl to the mouth |
+| `particles.svg` · `particle-breath` | 32 × 22 | puffs leaving the nose |
+| `room.svg` · `window` | 104 × 122, sky + sun inside the glass | placed at x 14, y 16 |
+| `room.svg` · `cabinet` | 120 × 190, pin board above, feet on y = 188 | left of the viewBox, shown on wide stages |
+| `room.svg` · `desk` | 160 × 170, feet on y = 168 | right of the viewBox, shown on wide stages |
+
+**Anchors:** the particle lanes start at each pose's mouth and nose, in dog-cell
+units — active / idle mouth (200, 58), nose (212, 46); tired mouth (192, 102),
+nose (207, 93). Move the head and you must update `DOG` in AnimalView.jsx.
+
+### Art direction
+
+Flat vector, cartoon, textbook-friendly — the look of the plant cell game.
+One outline colour per object (never black), ~3 units wide in a dog cell,
+round joins and caps. Shading is flat: one lighter and one darker tone of the
+same colour, no gradients. Sprites must read on both cream `#FBF5E7` and
+near-black `#0C0A09` (the room itself is always light).
+
+| Thing | Hex |
+|---|---|
+| dog, healthy — fur / far legs + ears / chest + muzzle / outline | `#DCA46A` / `#C08550` / `#F6DDB8` / `#86552F` |
+| dog, tired + collapsed (grey) — fur / shade / light / outline | `#ABA398` / `#918A7F` / `#EEE5D6` / `#6A635A` |
+| eyes + nose / tongue | `#3A2A24` / `#E9837F` |
+| bowl — body / lower body / rim / inside / outline | `#2BAFA9` / `#1F938E` / `#4CC6BF` / `#16716C` / `#17736E` |
+| kibble — pellet / outline / highlight / mound | `#E07A35` / `#9A4A1C` / `#F7B07A` / `#C9652A` |
+| breath puff / outline | `#A9E4E0` / `#2BAFA9` |
+| wood — frame / trim / cabinet + desk / doors / outline | `#A0703F` / `#B9875C` / `#C98B4E`, `#D99A5B` / `#E2A868` / `#6E4A2C` |
+| sky / sun / sun rays | `#BFE3F7` / `#FFC83D` / `#FFB21F` |
+| wall / floor / floor seams (drawn in code) | `#F3E2BF` / `#EAB36B` / `#D99D55` |
+
+### Sheets, not loose files
+
+- One SVG per sheet. Every sprite is a `<symbol id="…" viewBox="…">` using the
+  exact cell above. Each sheet also lays its symbols out on a visible grid of
+  equal cells with `<use>`, so opening the file shows the whole sheet.
+- Every state is its own sprite at the same size and pose anchor — no
+  animation in the files; the game hops, swaps and moves them.
+
+### Rules
+
+- SVG only. Transparent background, no text, no embedded rasters or fonts, no
+  editor metadata, no `<style>` — inline `fill` / `stroke` attributes only.
+- **Flat fills only: no gradients, filters, masks, clip paths or patterns.**
+  The game references symbols across files, where those don't render reliably.
+- Budget: each sheet under 15 KB.

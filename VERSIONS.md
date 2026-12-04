@@ -1007,3 +1007,11 @@ Staged changes: fix(security): scope student data reads to owner/staff, add sect
 ## VERSION_145
 - TEMPORARY: all games force-unlocked on the Games hub for testing. Real lesson gate in `isGameUnlocked` (`src/lib/games/registry.js`) is commented out and replaced by a `return true` stub. Revert before shipping.
 - Commit: Temporarily unlock all games for testing
+
+## VERSION_146
+- Animal Cell, Level 1: the dog room is now vector art. New SVG sprite sheets in `public/games/animal-cell/art/` — `dog.svg` (`dog-active` / `dog-idle` / `dog-tired` / `dog-collapsed`), `bowl.svg` (`bowl-empty` / `bowl-half` / `bowl-full`), `particles.svg` (`particle-food` / `particle-breath`), `room.svg` (`window` with sky + sun, `cabinet`, `desk`). They replace the nine PNG sprites (deleted) and, for this game, plant-cell's window/sun PNGs and its 1.25 MB painted room backdrop (switched off in new `src/games/animal-cell/styles.css`, scoped `.ac-root`). ~29 KB of SVG in place of ~1.75 MB of PNG.
+- [AnimalView.jsx](src/games/animal-cell/AnimalView.jsx) rewritten as one responsive SVG scene: the 320 × 220 viewBox holds window, dog and bowl; wall and floor bleed past it and the furniture stands just outside it, so wide stages show more room and a phone held upright crops to the middle. Kibble and breath now start/end at each pose's mouth and nose.
+- Shared cell-game shell ([LabFrame.jsx](src/games/plant-cell/ui/LabFrame.jsx) + [styles.css](src/games/plant-cell/styles.css), so Plant Cell gets this too): fixed the page being wider than a phone (title pushed Restart and the sidebar text off-screen) by pinning the shell column to `minmax(0, 1fr)`. New phone layout (≤ 768px): 52px top bar with icon-only Exit and "Level N" stacked over the name; sidebar capped at 38% of the visible height and scrolling past it; quest eyebrow hidden; compact readout/equation; narration and answer pills stacked under the picture instead of covering it; sliders side by side at 44px tall.
+- Key terms are now a disclosure (`<details>`): open on desktop, folded on phones; opening scrolls them into view.
+- [animal-cell.md](docs/asset-prompts/animal-cell.md): added the Level 1 SVG sheet brief (ids, cell sizes, anchors, palette, rules).
+- Commit: Vector dog room and phone portrait layout for the Animal Cell game

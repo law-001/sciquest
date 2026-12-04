@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { useTheme } from '../../../context/ThemeContext';
 
 // NOTE: borrowed from the shipped sandbox as-is (never edited) so both games
@@ -10,6 +12,9 @@ import { QuestModal } from './QuestModal';
 // classes as they are (never edits them) so both games feel like one platform.
 // The level supplies the sidebar readings, both views, a caption, controls
 // (optional), an overlay drawn above the whole shell and one pinned to the stage.
+
+// Same breakpoint as the stacked phone layout in styles.css.
+const PHONE_QUERY = '(max-width: 768px)';
 
 export function LabFrame({
   level,
@@ -33,6 +38,20 @@ export function LabFrame({
   outsideView = { icon: '🪴', label: 'Whole plant' },
 }) {
   const { isDark, toggle: toggleDark } = useTheme();
+  // Key terms start open beside a desktop stage but folded on a phone, where
+  // they would push the stage off the screen.
+  const [isTermsOpenAtStart] = useState(() => !window.matchMedia(PHONE_QUERY).matches);
+
+  // On a phone the sidebar is short and the terms open below its fold, so
+  // opening them scrolls them into view. A click, not the toggle event: that
+  // one also fires when the terms start open, and would scroll on load.
+  function handleTermsClick(e) {
+    const details = e.currentTarget.parentElement;
+    if (details.open) return;
+    requestAnimationFrame(() => {
+      details.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+    });
+  }
 
   return (
     <>
@@ -43,12 +62,16 @@ export function LabFrame({
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M19 12H5M11 6l-6 6 6 6" />
               </svg>
-              Exit
+              <span className="pc-lab-exit__label">Exit</span>
             </button>
           </div>
 
           <div className="sq-top-center">
-            <span className="pc-lab-title">Level {level.number} — {level.name}</span>
+            <span className="pc-lab-title">
+              <span className="pc-lab-title__level">Level {level.number}</span>
+              <span className="pc-lab-title__sep" aria-hidden="true"> — </span>
+              <span className="pc-lab-title__name">{level.name}</span>
+            </span>
             <span className="sq-top-desktop-only pc-lab-subtitle">{level.objective}</span>
           </div>
 
@@ -101,14 +124,14 @@ export function LabFrame({
             />
             {hud}
             {level.keyTerms && (
-              <div className="pc-section">
-                <div className="pc-eyebrow">Key terms</div>
+              <details className="pc-section pc-terms" open={isTermsOpenAtStart}>
+                <summary className="pc-eyebrow pc-terms__toggle" onClick={handleTermsClick}>Key terms</summary>
                 <ul className="pc-brief__list">
                   {level.keyTerms.map(({ term, meaning }) => (
                     <li key={term}><strong>{term}:</strong> {meaning}</li>
                   ))}
                 </ul>
-              </div>
+              </details>
             )}
           </aside>
           <div className="sq-stage-wrap">
