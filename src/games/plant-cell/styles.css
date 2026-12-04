@@ -841,20 +841,54 @@
   margin-top: 18px;
 }
 
-/* The plant sprite stages cross-dissolve rather than switch, and the whole
-   plant settles a couple of pixels as it droops. Easing both here means a
+/* The plant is drawn from one droop number; easing each leaf's turn means a
    slider yanked across still reads as the plant wilting, not snapping. */
-.pc-plant__whole {
+.pc-plant-leaf {
   transition: transform 0.6s ease-out;
 }
 
-.pc-plant__whole image {
-  transition: opacity 0.5s ease-in-out;
+/* The magnifying lens in the room scenes (MagnifierLens.jsx): click to zoom
+   it into the room. */
+.pc-lens {
+  cursor: zoom-in;
+  transition: transform 350ms ease;
+}
+
+.pc-lens.is-zoomed {
+  cursor: zoom-out;
+}
+
+.pc-lens:focus {
+  outline: none;
+}
+
+/* The rim replaces the browser outline, which doesn't follow a circle. */
+.pc-lens:focus-visible .pc-lens__rim {
+  stroke: #d76d2e;
+}
+
+.pc-lens-scrim {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 350ms ease;
+}
+
+.pc-lens-scrim.is-on {
+  opacity: 0.3;
+  pointer-events: auto;
+  cursor: zoom-out;
+}
+
+.pc-lens-hint {
+  pointer-events: none;
+  transition: opacity 200ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pc-plant__whole,
-  .pc-plant__whole image {
+  .pc-plant-leaf,
+  .pc-lens,
+  .pc-lens-scrim,
+  .pc-lens-hint {
     transition: none;
   }
 }
@@ -916,9 +950,9 @@
   padding: 52px 14px 14px;
 }
 
-/* The room is a stage-sized layer. The SVG above it still uses its original
-   320 × 220 viewBox, so the plant, window and simulation effects keep
-   their established scale while the room artwork expands into the wide area. */
+/* The room scenes (PlantView, and AnimalView in the animal cell game) are one
+   SVG each: their wall and floor bleed past the 320 × 220 viewBox, so they
+   fill this layer whatever its shape. */
 .pc-lab-viewport {
   position: relative;
   min-height: 0;
@@ -926,20 +960,6 @@
   display: flex;
   gap: 12px;
   overflow: hidden;
-}
-
-.pc-lab-viewport--plant {
-  background-image:
-    url('/games/plant-cell/art/room-decor-cabinet.png'),
-    url('/games/plant-cell/art/room-decor-workbench.png'),
-    url('/games/plant-cell/art/room-wall-wide.png');
-  /* Everything is pinned to the bottom edge, same as the plant SVG
-     (xMidYMax), so the wall's floor line, the furniture and the pot stay
-     lined up whatever shape the stage is. Furniture feet sit 5% up, inside
-     the floor band rather than on its front edge. */
-  background-position: left 6% bottom 5%, left 86% bottom 5%, center bottom;
-  background-size: auto 62%, auto 62%, cover;
-  background-repeat: no-repeat;
 }
 
 .pc-lab-viewport > .pc-cell {

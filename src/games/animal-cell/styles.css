@@ -1,9 +1,0 @@
-/* Animal Cell — the plant cell stylesheet (imported first in index.jsx)
-   styles this game too. This file only holds what differs, scoped under
-   .ac-root so it can't reach the plant game. */
-
-/* Level 1 draws its whole room in SVG (AnimalView.jsx), so the plant game's
-   painted room behind the stage is switched off — it would only download. */
-.ac-root .pc-lab-viewport--plant {
-  background-image: none;
-}

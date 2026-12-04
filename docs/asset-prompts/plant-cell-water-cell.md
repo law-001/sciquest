@@ -1,5 +1,9 @@
 # Codex asset prompt — Plant Cell, Level 2 close-up cell ("Keep It Alive")
 
+> **Superseded.** The PNGs this brief asked for were replaced by plain SVG
+> shapes drawn in [WaterCell.jsx](../../src/games/plant-cell/ui/WaterCell.jsx)
+> and deleted. See [plant-cell.md](plant-cell.md) for the current all-SVG brief.
+
 Add-on to [plant-cell.md](plant-cell.md). Same raster pipeline, same painted
 style, same palette. Level 2's cell close-up
 ([WaterCell.jsx](../../src/games/plant-cell/ui/WaterCell.jsx)) is still flat SVG
