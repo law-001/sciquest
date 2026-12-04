@@ -12,11 +12,9 @@ Two briefs live here:
 painted PNGs; this game must look like the same artist made it. The game
 currently draws plain SVG shapes inline; each PNG below replaces one of them.
 
-Level 2 already uses the plant cell's finished water art
-(`public/games/plant-cell/art/animal-cell-*.png`, `water-*.png`) through
-[WaterCell.jsx](../../src/games/plant-cell/ui/WaterCell.jsx) — **do not redo
-those**; feed `animal-cell-normal.png` in as the style reference for
-everything below.
+Level 2 already uses the plant cell's water cells, now plain SVG shapes drawn
+in [WaterCell.jsx](../../src/games/plant-cell/ui/WaterCell.jsx) — **do not redo
+those**; match their flat look for everything below.
 
 One prompt per image. Generate in the order listed and feed each finished image
 back in as the style reference for the next.
@@ -34,7 +32,7 @@ All in [AnimalCellView.jsx](../../src/games/animal-cell/AnimalCellView.jsx)
 | `nucleus.png` | the nucleus circles — [AnimalCellView.jsx:96](../../src/games/animal-cell/AnimalCellView.jsx#L96) |
 | `mitochondrion-idle.png`, `mitochondrion-active.png`, `mitochondrion-damaged.png` | the mitochondrion ellipse + cristae — [AnimalCellView.jsx:100](../../src/games/animal-cell/AnimalCellView.jsx#L100) |
 | `lysosome.png`, `lysosome-damaged.png` | the lysosome circles — [AnimalCellView.jsx:108](../../src/games/animal-cell/AnimalCellView.jsx#L108) |
-| `particle-glucose.png`, `particle-oxygen.png`, `particle-energy.png`, `particle-co2.png` | the `Stream` `<circle>` — [AnimalCellView.jsx:45](../../src/games/animal-cell/AnimalCellView.jsx#L45). Glucose / oxygen / CO₂ may reuse `public/games/plant-cell/art/particle-*.png`; only **energy** is new. |
+| `particle-glucose.png`, `particle-oxygen.png`, `particle-energy.png`, `particle-co2.png` | the `Stream` `<circle>` — [AnimalCellView.jsx:45](../../src/games/animal-cell/AnimalCellView.jsx#L45). Glucose / oxygen / CO₂ may reuse the symbols in `public/games/plant-cell/art/particles.svg`; only **energy** is new. |
 
 **Shared:**
 

@@ -63,8 +63,8 @@ export const MITOCHONDRIA_SPOTS = [
 ];
 
 export const RIBOSOME_SPOTS = [
-  { x: 100, y: 26 }, { x: 246, y: 18 }, { x: 26, y: 74 },
-  { x: 30, y: 176 }, { x: 96, y: 206 }, { x: 300, y: 30 },
+  { x: 100, y: 26 }, { x: 246, y: 24 }, { x: 28, y: 74 },
+  { x: 30, y: 176 }, { x: 96, y: 196 }, { x: 292, y: 30 },
 ];
 
 export const NUCLEUS = { x: 52, y: 122, r: 24 };

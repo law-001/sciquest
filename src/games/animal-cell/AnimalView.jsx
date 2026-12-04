@@ -4,9 +4,14 @@
 //
 // Every sprite is an SVG symbol in public/games/animal-cell/art/, so the scene
 // stays sharp at any size. The 320 x 220 viewBox holds the part that must
-// always show (window, dog, bowl). The wall and floor run far past it and the
+// always show (window, lens, dog, bowl). The wall and floor run far past it and the
 // furniture stands just outside it, so a wider or taller stage shows more room
 // instead of empty bands — a phone held upright crops to the middle.
+
+import { LensCone } from '../plant-cell/ui/LensCone';
+import { MagnifierLens } from '../plant-cell/ui/MagnifierLens';
+
+import { AnimalCellView } from './AnimalCellView';
 
 const ART = '/games/animal-cell/art';
 const sprite = (sheet, id) => `${ART}/${sheet}.svg#${id}`;
@@ -26,13 +31,24 @@ const SEAMS = [176, 184, 194, 207, 222, 240, 262, 288, 320, 360];
 // where food goes in and breath comes out, in cell units, per pose.
 const DOG_CELL = { w: 220, h: 180, feet: 172 };
 const DOG_SCALE = 0.64;
-const DOG_X = 186;
+// Right of centre, so the lens has the left-hand wall.
+const DOG_X = 190;
+// `body` is where the lens's cone points: the middle of the body in that pose.
 const DOG = {
-  active: { word: 'trotting about, full of energy', mouth: [200, 58], nose: [212, 46] },
-  idle: { word: 'standing calmly', mouth: [200, 58], nose: [212, 46] },
-  tired: { word: 'sitting down, tired', mouth: [192, 102], nose: [207, 93] },
-  collapsed: { word: 'lying down, out of energy' },
+  active: { word: 'trotting about, full of energy', mouth: [200, 58], nose: [212, 46], body: [110, 96] },
+  idle: { word: 'standing calmly', mouth: [200, 58], nose: [212, 46], body: [110, 96] },
+  tired: { word: 'sitting down, tired', mouth: [192, 102], nose: [207, 93], body: [112, 128] },
+  collapsed: { word: 'lying down, out of energy', body: [90, 150] },
 };
+
+// The magnifying lens beside the dog shows one of its cells live, so the
+// sliders change the whole animal and the inside of a cell in one picture.
+// Scene units; it fills the left-hand wall, behind the dog's tail.
+const LENS = { x: 72, y: 72, r: 64 };
+// The cell's 320 x 220 viewBox drawn at this scale fits its membrane inside the lens.
+const LENS_CELL_SCALE = 0.45;
+// Where the lens moves to, and how much it grows, when it is clicked.
+const LENS_ZOOM = { x: 160, y: 110, scale: 1.5 };
 
 // bowl.svg cells are 120 x 80 with the base on y = 76.
 const BOWL = { w: 120, h: 80, base: 76, scale: 0.42, x: 288 };
@@ -76,26 +92,27 @@ export function AnimalView({
   const dogH = DOG_CELL.h * DOG_SCALE;
   const dogLeft = DOG_X - dogW / 2;
   const dogTop = FLOOR_Y - DOG_CELL.feet * DOG_SCALE;
-  const toScene = ([x, y]) => `${dogLeft + x * DOG_SCALE} ${dogTop + y * DOG_SCALE}`;
+  const toPoint = ([x, y]) => [dogLeft + x * DOG_SCALE, dogTop + y * DOG_SCALE];
+  const toScene = (cellPoint) => toPoint(cellPoint).join(' ');
 
   const bowl = glucose < 15 ? 'empty' : glucose < 60 ? 'half' : 'full';
   const bowlW = BOWL.w * BOWL.scale;
   const bowlH = BOWL.h * BOWL.scale;
   const bowlTop = FLOOR_Y - 19;
 
-  const label = `${title}. The food bowl is ${bowl}. The dog is ${dog.word}, breathing ${oxygen < 15 ? 'barely at all' : oxygen < 60 ? 'gently' : 'deeply'}.`;
+  const label = `${title}. The food bowl is ${bowl}. The dog is ${dog.word}, breathing ${oxygen < 15 ? 'barely at all' : oxygen < 60 ? 'gently' : 'deeply'}. A lens magnifies one of its cells, where the mitochondria release energy at ${Math.round(rate * 100)}%.`;
 
   return (
     <svg
       className="pc-cell"
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-      role="img"
+      role="group"
       aria-label={label}
       preserveAspectRatio="xMidYMid meet"
     >
       <title>{label}</title>
       <defs>
-        <radialGradient id="ac-room-light" cx="70" cy="80" r="190" gradientUnits="userSpaceOnUse">
+        <radialGradient id="ac-room-light" cx="254" cy="60" r="190" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#FFF7DE" />
           <stop offset="1" stopColor="#FFF7DE" stopOpacity="0" />
         </radialGradient>
@@ -114,17 +131,19 @@ export function AnimalView({
         />
         <path d={`M ${-BLEED} ${FLOOR_TOP} H ${VIEW_W + BLEED}`} stroke="#C99050" strokeWidth="1.5" />
         {/* Sunlight from the window falling across the floor. */}
-        <path d="M 30 171 L 106 171 L 168 400 L 52 400 Z" fill="#FFF7DE" opacity="0.4" />
+        <path d="M 222 171 L 288 171 L 340 400 L 240 400 Z" fill="#FFF7DE" opacity="0.4" />
 
         <use href={sprite('room', 'cabinet')} x="-104" y={FURNITURE_Y - 188 * 0.72} width={120 * 0.72} height={190 * 0.72} />
         <use href={sprite('room', 'desk')} x="334" y={FURNITURE_Y - 168 * 0.8} width={160 * 0.8} height={170 * 0.8} />
-        <use href={sprite('room', 'window')} x="14" y="16" width="104" height="122" />
+        <use href={sprite('room', 'window')} x="214" y="10" width="80" height="94" />
 
         <use
           href={sprite('bowl', `bowl-${bowl}`)}
           x={BOWL.x - bowlW / 2} y={FLOOR_Y - BOWL.base * BOWL.scale} width={bowlW} height={bowlH}
         />
 
+        {/* Behind the dog, so the cone seems to come out of its body. */}
+        <LensCone lens={LENS} target={toPoint(dog.body)} />
         <g>
           <use href={sprite('dog', `dog-${state}`)} x={dogLeft} y={dogTop} width={dogW} height={dogH} />
           {/* A small hop while trotting — transform only, and off with reduced motion. */}
@@ -152,6 +171,29 @@ export function AnimalView({
           />
         </>
       )}
+
+      <MagnifierLens
+        lens={LENS}
+        zoom={LENS_ZOOM}
+        cellScale={LENS_CELL_SCALE}
+        bleed={BLEED}
+        viewW={VIEW_W}
+        viewH={VIEW_H}
+        label="Zoom in on the dog's cell"
+        reducedMotion={reducedMotion}
+        renderCell={(placement) => (
+          <AnimalCellView
+            respiration={{ glucose, oxygen, rate }}
+            health={health}
+            reducedMotion={reducedMotion}
+            particleBudget={particleBudget}
+            title="One of the dog's cells, magnified"
+            className={undefined}
+            isFramed={false}
+            {...placement}
+          />
+        )}
+      />
     </svg>
   );
 }
