@@ -457,6 +457,65 @@
   border-top: 1.5px solid var(--pc-line-soft);
 }
 
+/* Key terms fold away under their heading (LabFrame opens them on desktop,
+   folds them on phones). Block, not .pc-section's flex: a <details> can't be
+   a flex container in every browser. */
+.pc-terms {
+  display: block;
+}
+
+.pc-terms__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pc-terms__toggle::-webkit-details-marker {
+  display: none;
+}
+
+/* Chevron: points down when folded, up when open. */
+.pc-terms__toggle::after {
+  content: '';
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 4px 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.pc-terms[open] > .pc-terms__toggle::after {
+  margin-bottom: -4px;
+  transform: rotate(-135deg);
+}
+
+.pc-terms__toggle:hover {
+  color: var(--pc-ink-1);
+}
+
+.pc-terms__toggle:focus-visible {
+  outline: 2px solid var(--pc-teal);
+  outline-offset: 2px;
+}
+
+.pc-terms .pc-brief__list {
+  margin: var(--pc-gap) 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-terms__toggle::after {
+    transition: none;
+  }
+}
+
 .pc-suspects {
   display: flex;
   flex-wrap: wrap;
@@ -940,9 +999,12 @@
 }
 
 /* The sandbox's fixed 132px control row is too short for plant cell's control
-   bars, so it sizes to its content. */
+   bars, so it sizes to its content. The column is pinned to the screen width:
+   left as `auto`, the top bar's one-line title made the whole shell wider
+   than a phone and pushed Restart and the sidebar text off the right edge. */
 .pc-root .sq-sandbox-shell {
   grid-template-rows: 60px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .sq-sandbox-bottom.pc-lab-bottom {
@@ -962,9 +1024,80 @@
   text-align: center;
 }
 
+/* — Phone layout (≤ 768px): the sidebar stacks over the stage —
+   Everything here keeps the stage on screen: a slimmer top bar, a sidebar
+   that scrolls past a cap, compact stage chrome, narration stacked under the
+   picture instead of over it, and sliders side by side. */
 @media (max-width: 768px) {
-  .sq-sandbox-bottom.pc-lab-bottom {
-    grid-template-columns: minmax(0, 1fr);
+  .pc-root .sq-sandbox-shell {
+    grid-template-rows: 52px minmax(0, 1fr) auto;
+  }
+
+  .pc-root .sq-sandbox-top {
+    padding: 0 8px;
+    gap: 8px;
+  }
+
+  .pc-root .sq-icon-btn {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  /* Icon only — the button's aria-label still names it. */
+  .pc-root .sq-icon-btn.pc-lab-exit {
+    width: 44px;
+    padding: 0;
+  }
+
+  .pc-lab-exit__label,
+  .pc-lab-title__sep {
+    display: none;
+  }
+
+  /* "Level 1" sits over the level name so the name gets the full width. */
+  .pc-lab-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    line-height: 1.15;
+  }
+
+  .pc-lab-title__level {
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sq-ink-3);
+  }
+
+  .pc-lab-title__name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* The sidebar never takes more than this share of the screen; past it, it
+     scrolls on its own. --sq-game-vh is the visible height GamePlayPage
+     measures, with the URL bar and toolbar already taken off.
+     0.38 — bigger = more sidebar shows, smaller = taller stage. */
+  .pc-root .sq-hud {
+    max-height: calc(var(--sq-game-vh, 100dvh) * 0.38);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+
+  /* Children keep their height and the sidebar scrolls, instead of the quest
+     row (a scroll box of its own at this size) being squashed. */
+  .pc-root .sq-hud > * {
+    flex-shrink: 0;
+  }
+
+  .pc-root .sq-ccard__eyebrow {
+    display: none;
   }
 
   .sq-stats.pc-lab-meters {
@@ -974,12 +1107,102 @@
     padding: 8px 10px;
   }
 
-  .pc-root .sq-icon-btn {
-    min-width: 44px;
-    height: 44px;
+  .pc-terms {
+    padding-top: 0;
+  }
+
+  .pc-terms__toggle {
+    min-height: 44px;
+  }
+
+  /* — Stage: the picture fills the top, narration stacks under it — */
+  .pc-root .sq-stage {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pc-lab-stage {
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 50px 8px 8px;
+    gap: 6px;
+  }
+
+  .pc-lab-readout {
+    top: 8px;
+    left: 10px;
+    right: 10px;
+    gap: 2px 10px;
+    font-size: 10.5px;
+  }
+
+  /* With a view toggle in the corner, the readout wraps short of it
+     (148px = the toggle's widest label plus a gap). */
+  .sq-stage:has(> .pc-lab-viewtoggle) > .pc-lab-readout {
+    right: 148px;
   }
 
   .pc-lab-viewtoggle {
+    top: 6px;
+    right: 6px;
     min-height: 44px;
+  }
+
+  .pc-equation {
+    gap: 2px 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .pc-subs {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    flex-shrink: 0;
+    gap: 8px;
+    padding: 0 8px 8px;
+  }
+
+  .pc-subs__lines {
+    height: 76px;
+  }
+
+  .pc-subs__line {
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+
+  .pc-subs__line[data-age="1"] {
+    transform: translateY(-34px) rotateX(16deg) scale(0.86);
+  }
+
+  .pc-subs__line[data-age="2"] {
+    transform: translateY(-62px) rotateX(28deg) scale(0.74);
+  }
+
+  .pc-subs__choices {
+    gap: 6px;
+  }
+
+  .pc-subs__choice {
+    padding: 6px 11px;
+    font-size: 13px;
+  }
+
+  /* — Controls: side by side, each slider a full 44px tall —
+     104px = narrowest a slider column gets before it wraps to a new row. */
+  .sq-sandbox-bottom.pc-lab-bottom {
+    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    grid-template-rows: none;
+    gap: 4px 14px;
+    min-height: 0;
+    padding: 6px 14px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .pc-lab-bottom .pc-range {
+    height: 44px;
   }
 }
