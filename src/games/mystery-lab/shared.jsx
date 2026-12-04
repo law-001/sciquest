@@ -129,6 +129,59 @@ function HUD({ xp = 60, energy = 4, energyMax = 5, progress = 0.2, onExit, isDar
   );
 }
 
+/* ----- Pause button + menu: stands in for the HUD on landscape phones, where expedition.css
+   hides the HUD and shows this button instead. Same round button, two-bar icon and PAUSED
+   menu as Quake Ready / Food Chain. A native <dialog> gives Esc-to-close, focus trapping and
+   focus return for free. ----- */
+function PauseMenu({ xp = 0, energy = 0, energyMax = 5, progress = 0, onExit, isDark = false, onToggleTheme, isMuted = false, onToggleMute }) {
+  const dialogRef = useRef(null);
+  return (
+    <>
+      <button type="button" className="ml-pause-btn" aria-label="Pause" title="Pause" onClick={() => dialogRef.current?.showModal()}>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
+          <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
+        </svg>
+      </button>
+      <dialog ref={dialogRef} className="ml-pause-menu" aria-labelledby="ml-pause-title">
+        <div className="ml-pause-accent" />
+        <div className="ml-pause-body">
+          <span className="ml-pause-kicker">PAUSED</span>
+          <h2 id="ml-pause-title" className="ml-pause-title">The Dying Pond Mystery</h2>
+          <div className="ml-pause-stats">
+            <span className="ml-pause-stat"><Lucide name="battery" size={14} /> {energy}/{energyMax} tests</span>
+            <span className="ml-pause-stat">★ {xp} XP</span>
+            <span className="ml-pause-stat">
+              Case
+              <span className="ml-pause-bar" role="progressbar" aria-label="Case progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+                <span style={{ width: `${progress * 100}%` }} />
+              </span>
+            </span>
+          </div>
+          <form method="dialog" className="ml-pause-actions">
+            <button className="ml-pause-action tone-primary"><Lucide name="play" size={16} /> Resume</button>
+            {onToggleMute && (
+              <button type="button" className="ml-pause-action tone-mute" aria-pressed={isMuted} onClick={onToggleMute}>
+                <Lucide name={isMuted ? "volumeX" : "volume2"} size={16} /> {isMuted ? "Sound: Off" : "Sound: On"}
+              </button>
+            )}
+            {onToggleTheme && (
+              <button type="button" className="ml-pause-action tone-warn" onClick={onToggleTheme}>
+                <Lucide name={isDark ? "sun" : "moon"} size={16} /> {isDark ? "Light mode" : "Dark mode"}
+              </button>
+            )}
+            {onExit && (
+              <button type="button" className="ml-pause-action tone-danger" onClick={onExit}>
+                <Lucide name="logOut" size={16} /> Exit game
+              </button>
+            )}
+          </form>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 /* ----- Lucide-ish inline icons ----- */
 function Lucide({ name, size = 16, color = "currentColor", strokeWidth = 2 }) {
   const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: color, strokeWidth, strokeLinecap: "round", strokeLinejoin: "round" };
@@ -169,6 +222,7 @@ function Lucide({ name, size = 16, color = "currentColor", strokeWidth = 2 }) {
     settings: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 005 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 005 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 5a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019 9c.36.15.69.36 1 .6" /></>,
     refresh: <><polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" /><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" /></>,
     play: <polygon points="6 4 20 12 6 20 6 4" />,
+    logOut: <><path d="M14 20H6a2 2 0 01-2-2V6a2 2 0 012-2h8" /><path d="M18 15.5l3.5-3.5L18 8.5" /><path d="M21.5 12H9.5" /></>,
     note: <><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="13" y2="17" /></>,
     home: <><path d="M3 12l9-9 9 9" /><path d="M5 10v10h14V10" /></>,
     leaf: <><path d="M11 20A7 7 0 014 13V8a5 5 0 015-5h6v5a7 7 0 01-7 7" /><line x1="6" y1="21" x2="14" y2="13" /></>,
@@ -244,4 +298,4 @@ function CrimeTape({ angle = -2, top = 16, text = "MYSTERY · IN PROGRESS · MYS
   );
 }
 
-export { DetectiveHoot, HUD, Lucide, NotebookBadge, CrimeTape };
+export { DetectiveHoot, HUD, Lucide, NotebookBadge, CrimeTape, PauseMenu };

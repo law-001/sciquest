@@ -1,8 +1,15 @@
 import { Lucide } from './shared.jsx';
 import { mlAudio } from './audio.js';
+import { EvidenceBoardArt, FactoryArt, LabBenchArt, LabTentArt } from './art/buildings.jsx';
+import { BushArt, DeadPlantsArt, DeadTreeArt, DebrisArt, FishArt, FlowersArt, PondHealthyMapArt, PondPollutedMapArt, ReedsArt, RockArt, TreeArt } from './art/nature.jsx';
 import './expedition.css';
 
-const ART = '/games/mystery-lab/art/';
+const SPRITES = {
+  tree: TreeArt, 'dead-tree': DeadTreeArt, bush: BushArt, flowers: FlowersArt, reeds: ReedsArt, rock: RockArt,
+  'dead-plants': DeadPlantsArt, fish: FishArt, debris: DebrisArt, 'pond-healthy': PondHealthyMapArt,
+  'pond-polluted': PondPollutedMapArt, factory: FactoryArt, 'lab-tent': LabTentArt, 'lab-bench': LabBenchArt,
+  'evidence-board': EvidenceBoardArt,
+};
 
 // Every object is an independent sprite. Coordinates belong to the map, not the art.
 const scenery = [
@@ -28,9 +35,9 @@ const scenery = [
 // wide card. The 10/7 keeps the numbers reading as "% of the original 10:7 map".
 const spriteWidth = (percent) => `calc(${percent} * 10cqh / 7)`;
 
-export function WorldSprite({ name, className = '', style, ...props }) {
-  return <img src={`${ART}${name}.png`} alt="" draggable="false"
-    className={`ml-world-sprite ${className}`} style={style} {...props} />;
+export function WorldSprite({ name, className = '', ...props }) {
+  const Sprite = SPRITES[name];
+  return <Sprite className={`ml-world-sprite ${className}`} {...props} />;
 }
 
 export default function ExpeditionMap({ go, setPond, visited = [], pulse, isDark }) {

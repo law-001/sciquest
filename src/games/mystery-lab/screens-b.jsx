@@ -4,44 +4,45 @@
 import React, { useState, useCallback } from "react";
 import { mlAudio } from "./audio.js";
 import { DetectiveHoot, Lucide, NotebookBadge } from "./shared.jsx";
-import { Pond, Reed, Tree, Cloud } from "./world.jsx";
+import { ChemicalVaporArt, ClearWaterArt, DeadFishArt, DrainPipeArt, HealthyFishArt, MurkyWaterArt, ThermometerClueArt } from "./art/clues.jsx";
+import { ObservationBackdrop } from "./art/scenes.jsx";
 
 /* ===== Screen 3: Observation Scene ===== */
 
-function ClueWrapper({ found, onClick, style, children, anim }) {
+/* One clue inside the scene SVG. A <g role="button"> instead of an HTML button so the clue
+   scales with the picture; Enter / Space activate it like a real button. */
+function SceneClue({ clue, found, onFind }) {
+  const { x, y, w, h, anim, label } = clue;
+  const activate = () => { if (!found) onFind(); };
   return (
-    <div style={{ position: "absolute", ...style }}>
-      <button
-        onClick={found ? undefined : onClick}
-        style={{
-          background: "none", border: "none", padding: 0,
-          cursor: found ? "default" : "pointer",
-          display: "block", position: "relative",
-          opacity: found ? 0.4 : 1,
-          transition: "opacity .3s ease",
-        }}
-      >
-        <div style={!found && anim ? { animation: anim } : undefined}>
-          {children}
-        </div>
-        {found && (
-          <div style={{
-            position: "absolute", top: -6, right: -6,
-            width: 22, height: 22,
-            background: "var(--teal-500)", borderRadius: "50%",
-            display: "grid", placeItems: "center",
-            border: "2.5px solid white", zIndex: 10,
-          }}>
-            <Lucide name="check" size={12} color="white" />
-          </div>
-        )}
-      </button>
-    </div>
+    <g
+      transform={`translate(${x} ${y})`}
+      role="button"
+      tabIndex={found ? -1 : 0}
+      aria-label={found ? `${label} (found)` : label}
+      aria-disabled={found || undefined}
+      className="ml-scene-clue"
+      style={{ cursor: found ? "default" : "pointer" }}
+      onClick={activate}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
+      }}
+    >
+      {/* Transparent hit area that doubles as the keyboard focus ring. */}
+      <rect className="ml-scene-clue-ring" x={-10} y={-10} width={w + 20} height={h + 20} rx="18" />
+      <g style={{ opacity: found ? 0.4 : 1, transition: "opacity .3s ease" }}>
+        <g style={!found && anim ? { animation: anim, transformBox: "fill-box", transformOrigin: "center" } : undefined}>
+          <clue.Art {...clue.artProps} width={w} height={h} />
+        </g>
+      </g>
+      {found && (
+        <g transform={`translate(${w - 4} 4)`}>
+          <circle r="15" stroke="white" strokeWidth="3" style={{ fill: "var(--teal-500)" }} />
+          <path d="M-6 0 L-2 4 L6 -5" stroke="white" strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+    </g>
   );
-}
-
-function ClueSprite({ name, alt, width }) {
-  return <img src={`${import.meta.env.BASE_URL}games/mystery-lab/art/${name}`} alt={alt} draggable="false" style={{ width, height: "auto", display: "block", userSelect: "none" }} />;
 }
 
 function StandaloneDeadFish({ rot = 0, scale = 1 }) {
@@ -140,27 +141,25 @@ const POND_B_CLUES = [
   { id: "tempB",       label: "Temperature B",  icon: "thermometer", x: 74, y: 60, obs: "Thermometer reads 22°C. Normal seasonal value.",              xp: 4, control: true, hint: "Have you checked the temperature yet?" },
 ];
 
-// ─── Clue element positions ──────────────────────────────────────────────────
-// Edit left/top (% of scene) and transform to reposition any clue element.
-// factoryPipe uses top/right pixel offsets because it anchors to the corner.
-// rx/ry = ripple center in scene % — keep in sync with left/top when you move things.
-const CLUE_POS = {
-  // Pond A
-  deadFish:    { left: "40%", top: "62%", transform: "translate(-50%, -50%)", rx: 40, ry: 62 },
-  murky:       { left: "66%", top: "60%", transform: "translate(-50%, -50%)", rx: 66, ry: 60 },
-  temp:        { left: "80%", top: "70%", transform: "translate(-50%, -50%)", rx: 80, ry: 70 },
-  smell:       { left: "32%", top: "40%", transform: "translate(-50%, 0)",    rx: 32, ry: 48 },
-  factoryPipe: { top: 34,     right: 18,                                       rx: 92, ry: 14 },
-  // Pond B
-  healthyFish: { left: "55%", top: "66%", transform: "translate(-50%, -50%)", rx: 55, ry: 66 },
-  clearWater:  { left: "36%", top: "58%", transform: "translate(-50%, -50%)", rx: 36, ry: 58 },
-  tempB:       { left: "84%", top: "72%", transform: "translate(-50%, -50%)", rx: 84, ry: 72 },
+// ─── Clue art in the scene ───────────────────────────────────────────────────
+// x / y = top-left corner and w / h = size, all in scene units: the scene is drawn in a
+// 1200 × 520 box (SCENE_VIEWBOX) that scales as one picture, so these never drift apart.
+// Bigger x = further right, bigger y = further down. The ripple plays at the box centre.
+const SCENE_VIEWBOX = "0 0 1200 520";
+const SCENE_CLUES = {
+  A: [
+    { id: "factoryPipe", Art: DrainPipeArt,       label: "Factory drainage pipe spilling contaminated wastewater", anim: "ml-shimmer 2.2s ease-in-out infinite", x: 1010, y: 30,  w: 170, h: 193 },
+    { id: "smell",       Art: ChemicalVaporArt,   label: "Sharp chemical vapour",                                anim: "ml-shimmer 3s ease-in-out infinite",   x: 400,  y: 246, w: 112, h: 114 },
+    { id: "deadFish",    Art: DeadFishArt,        label: "Several dead fish floating belly-up",                 anim: "ml-float-y 2.8s ease-in-out infinite", x: 522,  y: 334, w: 140, h: 93 },
+    { id: "murky",       Art: MurkyWaterArt,      label: "Murky brown contamination in the water",              anim: "ml-shimmer 3.5s ease-in-out infinite", x: 670,  y: 286, w: 160, h: 80 },
+    { id: "temp",        Art: ThermometerClueArt, label: "Thermometer reading 34 degrees Celsius",              anim: "ml-shimmer 2.5s ease-in-out infinite", x: 930,  y: 330, w: 95,  h: 143, artProps: { hot: true } },
+  ],
+  B: [
+    { id: "healthyFish", Art: HealthyFishArt,     label: "Two healthy fish swimming",                           anim: "ml-float-y 2.2s ease-in-out infinite", x: 560,  y: 350, w: 140, h: 93 },
+    { id: "clearWater",  Art: ClearWaterArt,      label: "Clear water ripples",                                 anim: "ml-shimmer 3s ease-in-out infinite",   x: 380,  y: 296, w: 150, h: 75 },
+    { id: "tempB",       Art: ThermometerClueArt, label: "Thermometer reading 22 degrees Celsius",              anim: "ml-shimmer 2.5s ease-in-out infinite", x: 930,  y: 330, w: 95,  h: 143 },
+  ],
 };
-// Strips rx/ry before spreading to style — they're not valid CSS props
-function cluePos(id) {
-  const { rx: _rx, ry: _ry, ...s } = CLUE_POS[id] ?? {};
-  return s;
-}
 
 function ObservationScreen({ go, pond, setPond, observations, addObservation }) {
   const clues = pond === "A" ? POND_A_CLUES : POND_B_CLUES;
@@ -197,16 +196,14 @@ function ObservationScreen({ go, pond, setPond, observations, addObservation }) 
   }, [pond, observations, addObservation]);
 
   const obs = (id) => observations.find(o => o.id === id);
-  const clue = (id) => clues.find(c => c.id === id);
-  const handleClue = (id) => () => {
-    const c = clue(id);
+  const handleClue = (sceneClue) => () => {
+    const c = clues.find(cl => cl.id === sceneClue.id);
     if (!c) return;
-    const { rx = c.x, ry = c.y } = CLUE_POS[id] ?? {};
-    onClickClue({ ...c, x: rx, y: ry });
+    onClickClue({ ...c, x: sceneClue.x + sceneClue.w / 2, y: sceneClue.y + sceneClue.h / 2 });
   };
 
   return (
-    <div data-screen-label="03 Observation" className="col gap-4">
+    <div data-screen-label="03 Observation" className="col gap-4 ml-fit">
       <div className="row between head" style={{ alignItems: "center" }}>
         <div>
           <div className="uppercase-eyebrow">Phase 1 · Observe</div>
@@ -237,97 +234,24 @@ function ObservationScreen({ go, pond, setPond, observations, addObservation }) 
         <div className="card ml-scene-card" style={{
           padding: 0, position: "relative", overflow: "hidden",
           height: "clamp(260px, 56vh, 460px)",
-          backgroundColor: sick ? "#7c5a30" : "#6ee7b7",
-          backgroundImage: `url(${import.meta.env.BASE_URL}games/mystery-lab/art/observation-backdrop-${sick ? "polluted" : "healthy"}-v1.png)`,
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-          backgroundSize: "cover",
+          backgroundColor: sick ? "#8c8a3f" : "#8fd4a3",
         }}>
-          {/* sky scatter */}
-          <div style={{ position: "absolute", top: 18, left: 30 }}><Cloud /></div>
-          <div style={{ position: "absolute", top: 36, right: 60, transform: "scale(0.7)" }}><Cloud /></div>
-
-          {/* Pond - fish suppressed so interactive versions below are the only ones.
-              size = pond width in px (bigger = bigger pond). The art carries ~15% transparent
-              padding under the mud rim, so bottom is negative to push that padding off-card;
-              raising size means dropping bottom further to keep the rim clear of the A/B toggle. */}
-          <div style={{ position: "absolute", left: 0, right: 0, bottom: -76, display: "flex", justifyContent: "center" }}>
-            <Pond sick={sick} dead={sick ? 5 : 0} size={660} hideFish />
-          </div>
-
-          {/* Reeds */}
-          <Reed x={20} y={350} size={40} />
-          <Reed x={70} y={400} size={50} />
-          <Reed x={680} y={380} size={45} />
-
-          {/* ── POND A: factory as clickable clue ── */}
-          {sick && (
-            <ClueWrapper
-              found={!!obs("factoryPipe")}
-              onClick={handleClue("factoryPipe")}
-              style={cluePos("factoryPipe")}
-              anim="ml-shimmer 2.2s ease-in-out infinite"
-            >
-              <ClueSprite name="clue-drain-pipe.png" alt="Factory drainage pipe spilling contaminated wastewater" width={150} />
-            </ClueWrapper>
-          )}
-
-          {/* ── POND B: tree (decoration, not a clue) ── */}
-          {!sick && (
-            <div style={{ position: "absolute", top: 30, right: 70 }}>
-              <Tree size={70} variant={1} />
-            </div>
-          )}
-
-          {/* ── POND A: environmental clues ── */}
-          {sick && (
-            <>
-              {/* SMELL — green-yellow vapor rising above the pond */}
-              <ClueWrapper found={!!obs("smell")} onClick={handleClue("smell")} style={cluePos("smell")} anim="ml-shimmer 3s ease-in-out infinite">
-                <ClueSprite name="clue-chemical-vapor.png" alt="Sharp chemical vapour" width={96} />
-              </ClueWrapper>
-
-              {/* DEAD FISH — three fish floating belly-up */}
-              <ClueWrapper found={!!obs("deadFish")} onClick={handleClue("deadFish")} style={cluePos("deadFish")} anim="ml-float-y 2.8s ease-in-out infinite">
-                <ClueSprite name="clue-dead-fish.png" alt="Several dead fish floating belly-up" width={102} />
-              </ClueWrapper>
-
-              {/* MURKY WATER — dark pollution patch in the water */}
-              <ClueWrapper found={!!obs("murky")} onClick={handleClue("murky")} style={cluePos("murky")} anim="ml-shimmer 3.5s ease-in-out infinite">
-                <ClueSprite name="clue-murky-water.png" alt="Murky brown contamination in the water" width={124} />
-              </ClueWrapper>
-
-              {/* THERMOMETER — hot reading stuck in pond bank */}
-              <ClueWrapper found={!!obs("temp")} onClick={handleClue("temp")} style={cluePos("temp")} anim="ml-shimmer 2.5s ease-in-out infinite">
-                <ClueSprite name="clue-thermometer-hot.png" alt="Thermometer reading 34 degrees Celsius" width={84} />
-              </ClueWrapper>
-            </>
-          )}
-
-          {/* ── POND B: environmental clues ── */}
-          {!sick && (
-            <>
-              {/* HEALTHY FISH — two fish swimming actively */}
-              <ClueWrapper found={!!obs("healthyFish")} onClick={handleClue("healthyFish")} style={cluePos("healthyFish")} anim="ml-float-y 2.2s ease-in-out infinite">
-                <ClueSprite name="clue-healthy-fish.png" alt="Two healthy fish swimming" width={106} />
-              </ClueWrapper>
-
-              {/* CLEAR WATER — light ripple patch in the water */}
-              <ClueWrapper found={!!obs("clearWater")} onClick={handleClue("clearWater")} style={cluePos("clearWater")} anim="ml-shimmer 3s ease-in-out infinite">
-                <ClueSprite name="clue-clear-water.png" alt="Clear water ripples" width={112} />
-              </ClueWrapper>
-
-              {/* THERMOMETER B — normal reading */}
-              <ClueWrapper found={!!obs("tempB")} onClick={handleClue("tempB")} style={cluePos("tempB")} anim="ml-shimmer 2.5s ease-in-out infinite">
-                <ClueSprite name="clue-thermometer-cool.png" alt="Thermometer reading 22 degrees Celsius" width={84} />
-              </ClueWrapper>
-            </>
-          )}
-
-          {/* ripples */}
-          {ripples.map(r => (
-            <span key={r.id} className="ripple-fx" style={{ left: `${r.x}%`, top: `${r.y}%`, width: 40, height: 40, transform: "translate(-50%, -50%)" }} />
-          ))}
+          {/* The whole scene is one SVG: it letterboxes (meet) inside the card and the backdrop
+              bleeds past the viewBox, so any card shape is filled and clues never drift. */}
+          <svg
+            viewBox={SCENE_VIEWBOX}
+            role="group"
+            aria-label={sick ? "Pond A scene. Find the clues." : "Pond B scene. Find the clues."}
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", display: "block" }}
+          >
+            <ObservationBackdrop sick={sick} />
+            {SCENE_CLUES[pond].map(sc => (
+              <SceneClue key={sc.id} clue={sc} found={!!obs(sc.id)} onFind={handleClue(sc)} />
+            ))}
+            {ripples.map(r => (
+              <circle key={r.id} cx={r.x} cy={r.y} r="20" className="ml-scene-ripple" />
+            ))}
+          </svg>
 
           {/* observation / hint popup */}
           {popText && (

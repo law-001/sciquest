@@ -490,14 +490,17 @@
   .bounce-in { animation: ml-bounce-in .45s cubic-bezier(.5,1.5,.6,1) both; }
   .shake { animation: ml-shake .35s ease-in-out; }
 
-  .ripple-fx {
-    position: absolute;
-    inset: 0;
-    border-radius: 999px;
-    background: var(--accent);
+  .ml-scene-ripple {
+    fill: var(--accent);
     pointer-events: none;
+    transform-box: fill-box;
+    transform-origin: center;
     animation: ml-ripple .7s ease-out forwards;
   }
+  /* Observation clues are SVG groups: the ring rect is their hit area and focus indicator. */
+  .ml-scene-clue { outline: none; }
+  .ml-scene-clue-ring { fill: transparent; stroke: none; }
+  .ml-scene-clue:focus-visible .ml-scene-clue-ring { stroke: var(--accent); stroke-width: 5; stroke-dasharray: 14 8; }
 
   .owl-eye { animation: ml-blink 4s infinite; transform-origin: center; }
   .owl-eye.delay { animation-delay: .25s; }
