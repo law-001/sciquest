@@ -78,7 +78,11 @@ function SectionDropdown({ value, onChange, sections, loading, disabled }) {
               : "text-stone-400 dark:text-stone-500",
           ].join(" ")}
         >
-          {loading ? "Loading…" : selected ? selected.name : "Select section"}
+          {/* One line, cut with "…" — the box is a fixed 40px tall, so a
+              wrapped name (long section, or phone text zoom) spilled out. */}
+          <span className="block truncate">
+            {loading ? "Loading…" : selected ? selected.name : "Select section"}
+          </span>
         </button>
 
         <div className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
@@ -163,6 +167,20 @@ const PASSWORD_RULES = [
 ];
 
 const isPasswordStrong = (v) => PASSWORD_RULES.every((rule) => rule.test(v));
+
+// An email too long for one line breaks before the "@" instead of mid-word
+// ("…fatima.ed / u.ph"); break-words still splits a part too long on its own.
+function withEmailBreak(email) {
+  const at = email.indexOf("@");
+  if (at <= 0) return email;
+  return (
+    <>
+      {email.slice(0, at)}
+      <wbr />
+      {email.slice(at)}
+    </>
+  );
+}
 
 export function AuthModal({ isOpen, onClose, onLogin }) {
   const { signIn, signUp, verifyEmailOtp, resendEmailOtp, sendPasswordReset } = useAuth();
@@ -430,7 +448,6 @@ export function AuthModal({ isOpen, onClose, onLogin }) {
           role="dialog"
           aria-modal="true"
         >
-          <div className="absolute top-0 left-0 w-full h-34 bg-linear-to-br from-primary-50 to-accent-100 opacity-60" />
           <button
             onClick={handleClose}
             className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-600 hover:bg-white/70 rounded-full transition-all z-20 dark:text-stone-600"
@@ -438,39 +455,41 @@ export function AuthModal({ isOpen, onClose, onLogin }) {
           >
             <X className="w-5 h-5" />
           </button>
-          <div className="px-8 py-10 relative z-10">
-            <div className="text-center mb-6">
-              <div
-                className={`inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 shadow-md ${
-                  sent
-                    ? "bg-teal-50 text-teal-500"
-                    : "bg-primary-50 text-primary-500"
-                }`}
-              >
-                {sent ? (
-                  <CheckCircle2 className="w-7 h-7" />
-                ) : (
-                  <Lock className="w-7 h-7" />
-                )}
-              </div>
-              <h2 className="text-xl font-black text-stone-900 dark:text-white mb-2">
-                {sent ? "Check your email" : "Reset your password"}
-              </h2>
-              <p className="text-stone-500 dark:text-stone-100 text-sm font-medium">
-                {sent ? (
-                  <>
-                    We sent a reset link to
-                    <strong className="block text-stone-700 dark:text-stone-50 break-all mt-0.5">
-                      {forgotEmail}
-                    </strong>
-                    Open it on this device to set a new password.
-                  </>
-                ) : (
-                  "Enter the email tied to your account and we'll send you a link to set a new password."
-                )}
-              </p>
+          {/* The tint is the header's own background, so it grows with the
+              text instead of ending partway through it. */}
+          <div className="px-8 pt-10 pb-2 text-center bg-linear-to-br from-primary-50/60 to-accent-100/60">
+            <div
+              className={`inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 shadow-md ${
+                sent
+                  ? "bg-teal-50 text-teal-500"
+                  : "bg-primary-50 text-primary-500"
+              }`}
+            >
+              {sent ? (
+                <CheckCircle2 className="w-7 h-7" />
+              ) : (
+                <Lock className="w-7 h-7" />
+              )}
             </div>
+            <h2 className="text-xl font-black text-stone-900 dark:text-white mb-2">
+              {sent ? "Check your email" : "Reset your password"}
+            </h2>
+            <p className="text-stone-500 dark:text-stone-100 text-sm font-medium">
+              {sent ? (
+                <>
+                  We sent a reset link to
+                  <strong className="block text-stone-700 dark:text-stone-50 break-words mt-0.5">
+                    {withEmailBreak(forgotEmail)}
+                  </strong>
+                  Open it on this device to set a new password.
+                </>
+              ) : (
+                "Enter the email tied to your account and we'll send you a link to set a new password."
+              )}
+            </p>
+          </div>
 
+          <div className="px-8 pt-4 pb-10">
             {error && !sent && (
               <div className="flex items-start gap-2 p-3 mb-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-600 dark:text-red-400 text-sm font-medium">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -537,7 +556,6 @@ export function AuthModal({ isOpen, onClose, onLogin }) {
           role="dialog"
           aria-modal="true"
         >
-          <div className="absolute top-0 left-0 w-full h-51 bg-linear-to-br from-primary-50 to-accent-100 opacity-60" />
           <button
             onClick={handleClose}
             className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-600 hover:bg-white/70 rounded-full transition-all z-20 dark:text-stone-600"
@@ -545,22 +563,26 @@ export function AuthModal({ isOpen, onClose, onLogin }) {
           >
             <X className="w-5 h-5" />
           </button>
-          <div className="px-8 py-12 relative z-10">
-            <div className="text-center mb-6">
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary-50 text-primary-500 mb-4 shadow-md">
-                <ShieldCheck className="w-7 h-7" />
-              </div>
-              <h2 className="text-xl font-black text-stone-900 dark:text-white mb-2">
-                Verify your email
-              </h2>
-              <p className="text-stone-500 dark:text-stone-100 text-sm font-medium">
-                We sent an 8-digit code to
-                <strong className="block text-stone-700 dark:text-stone-50 break-all mt-0.5">
-                  {form.email}
-                </strong>
-              </p>
+          {/* The tint is the header's own background, so it always ends just
+              below the text — a long email or phone text zoom used to push the
+              text past a fixed-height band. Narrower side padding on phones
+              leaves room for the 8 code boxes. */}
+          <div className="px-5 sm:px-8 pt-12 pb-2 text-center bg-linear-to-br from-primary-50/60 to-accent-100/60">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary-50 text-primary-500 mb-4 shadow-md">
+              <ShieldCheck className="w-7 h-7" />
             </div>
+            <h2 className="text-xl font-black text-stone-900 dark:text-white mb-2">
+              Verify your email
+            </h2>
+            <p className="text-stone-500 dark:text-stone-100 text-sm font-medium">
+              We sent an 8-digit code to
+              <strong className="block text-stone-700 dark:text-stone-50 break-words mt-0.5">
+                {withEmailBreak(form.email)}
+              </strong>
+            </p>
+          </div>
 
+          <div className="px-5 sm:px-8 pt-4 pb-12">
             {error && (
               <div className="flex items-start gap-2 p-3 mb-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-600 dark:text-red-400 text-sm font-medium">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -569,7 +591,11 @@ export function AuthModal({ isOpen, onClose, onLogin }) {
             )}
 
             <form onSubmit={handleVerify} className="space-y-5">
-              <div className="flex justify-center gap-2">
+              {/* Boxes shrink to share the row (up to 44px each). At fixed
+                  widths the row was wider than a phone's card — more so with
+                  Android Chrome's page zoom — and the card clipped the first
+                  and last box out of reach. */}
+              <div className="flex justify-center gap-1.5 sm:gap-2">
                 {otpDigits.map((digit, i) => (
                   <input
                     key={i}
@@ -581,7 +607,7 @@ export function AuthModal({ isOpen, onClose, onLogin }) {
                     onChange={(e) => handleOtpChange(i, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(i, e)}
                     onPaste={i === 0 ? handleOtpPaste : undefined}
-                    className="w-11 h-14 text-center text-xl font-black rounded-xl border-2 border-stone-200 dark:border-stone-600 bg-white dark:bg-stone-700 text-stone-900 dark:text-white focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-200 dark:focus:ring-primary-800 transition-all"
+                    className="flex-1 min-w-0 max-w-11 h-14 text-center text-xl font-black rounded-xl border-2 border-stone-200 dark:border-stone-600 bg-white dark:bg-stone-700 text-stone-900 dark:text-white focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-200 dark:focus:ring-primary-800 transition-all"
                     aria-label={`Digit ${i + 1}`}
                   />
                 ))}
@@ -624,14 +650,6 @@ export function AuthModal({ isOpen, onClose, onLogin }) {
         role="dialog"
         aria-modal="true"
       >
-        {/* Decorative background */}
-        <div
-          className={`absolute top-0 left-0 w-full ${isLogin ? "h-34" : "h-34"} bg-linear-to-br from-primary-100 to-accent-100 opacity-60 transition-all duration-500`}
-        />
-        <div
-          className={`absolute -top-12 -right-12 w-40 ${isLogin ? "h-38" : "h-48"} bg-secondary-100 rounded-full blur-3xl opacity-60 transition-all duration-500`}
-        />
-
         <button
           onClick={handleClose}
           className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-600 hover:bg-white/70 rounded-full transition-all z-20"
@@ -640,9 +658,15 @@ export function AuthModal({ isOpen, onClose, onLogin }) {
           <X className="w-5 h-5" />
         </button>
 
-        <div className="px-8 pt-6 pb-8 relative z-10">
-          {/* Header */}
-          <div className="text-center mb-4">
+        {/* Header. The tint is its own background, so it grows with the text
+            (phone text zoom used to push the subtitle past a fixed-height
+            band). The glow sits between the tint and the text. */}
+        <div className="relative px-8 pt-6 pb-2 text-center bg-linear-to-br from-primary-100/60 to-accent-100/60">
+          <div
+            aria-hidden="true"
+            className={`absolute -top-12 -right-12 w-40 ${isLogin ? "h-38" : "h-48"} bg-secondary-100 rounded-full blur-3xl opacity-60 transition-all duration-500`}
+          />
+          <div className="relative">
             <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-primary-50 text-primary-500 mb-2 shadow-md">
               <Sparkles className="w-5 h-5" />
             </div>
@@ -655,7 +679,9 @@ export function AuthModal({ isOpen, onClose, onLogin }) {
                 : "Create your student account to start."}
             </p>
           </div>
+        </div>
 
+        <div className="px-8 pt-2 pb-8 relative z-10">
           {/* Error banner */}
           {error && (
             <div className="flex items-start gap-2 p-3 mb-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-600 dark:text-red-400 text-sm font-medium">
