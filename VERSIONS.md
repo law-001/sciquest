@@ -1095,3 +1095,13 @@ Staged changes: fix(security): scope student data reads to owner/staff, add sect
 ## VERSION_159
 - About page: replaced Miguel's light-mode team photo with new formal headshot (`src/assets/MIGUEL.jpg`, 800×800 JPG, ~58 KB); removed old `MIGUEL.png`; updated import in `AboutPage.jsx`.
 - Commit: Update Miguel's About page photo with new headshot
+
+## VERSION_154
+- Fixed the signup email-code screen on phones (`src/components/modals/AuthModal.jsx`, "Verify your email"): the 8 code boxes were a fixed 44px wide, so the row (408px) was wider than the card on any phone — worse with Android Chrome's page zoom — and the card clipped the first and last box out of reach. Boxes now share the row (`flex-1 min-w-0 max-w-11`, up to 44px each), the gap is 6px on phones (8px from `sm`), and the card's side padding is 20px on phones (32px from `sm`). Reproduced and checked in headless Chrome at 412/393/360/330/300px widths: before, boxes 1 and 8 were 30/21/4/0/0px visible; after, fully visible and tappable at every width.
+- Commit: Fit signup code boxes on narrow and zoomed phone screens
+
+## VERSION_155
+- Fixed the sign-in/sign-up popups misaligning under phone text zoom (iPhone Chrome) and with long emails (`src/components/modals/AuthModal.jsx`). The tinted header band on the login/signup, forgot-password and "Verify your email" cards was a separate layer with a fixed height (136px / 136px / 204px), so taller text — text zoom, or a long email wrapping to two lines — ran past its edge. The tint is now the header's own background, so it always ends just below the header text; spacing at normal text size is unchanged (the forgot-password band now covers its whole description, which it never did before).
+- Long emails on the "Verify your email" and "Check your email" screens now wrap at the "@" instead of mid-word (`withEmailBreak`, `break-words` instead of `break-all`).
+- Section picker on signup keeps its name on one line with "…" (`truncate`) instead of wrapping out of its fixed 40px box.
+- Commit: Make auth popup headers grow with text; wrap long emails at @
