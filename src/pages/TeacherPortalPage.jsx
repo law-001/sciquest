@@ -42,6 +42,7 @@ import {
   RosterRow,
   StatStrip,
   TabHead,
+  UnlockSettingsPanel,
   groupByQuarter,
   SELECT,
 } from "../components/portal";
@@ -3652,16 +3653,12 @@ function engagementStatus(student, hasSubs) {
 
 function SettingsSlot() {
   return (
-    <div className="flex flex-col items-center justify-center py-24 text-center">
-      <div className="w-16 h-16 bg-stone-100 dark:bg-stone-800 rounded-2xl flex items-center justify-center mb-4">
-        <Settings className="w-8 h-8 text-stone-400" />
-      </div>
-      <h2 className="font-heading text-[22px] leading-tight font-black text-stone-900 dark:text-white mb-2">
-        Settings
-      </h2>
-      <p className="text-stone-500 dark:text-stone-400 max-w-md">
-        Account settings and preferences will be available here soon.
-      </p>
+    <div className="space-y-4">
+      <TabHead
+        title="Settings"
+        subtitle="Control what students can open across the whole course"
+      />
+      <UnlockSettingsPanel accent="secondary" />
     </div>
   );
 }

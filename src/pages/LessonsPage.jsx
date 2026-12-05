@@ -102,6 +102,7 @@ export function LessonsPage({
   onLoginClick,
   publishedWeekIds = null,
   openWeekIds = null,
+  allLessonsOpen = false,
 }) {
   const lessonsPassed = useMemo(
     () => lessonsPassedFromAttempts(quizAttempts),
@@ -442,6 +443,7 @@ export function LessonsPage({
               lessonsPassed,
               publishedWeekIds,
               openWeekIds,
+              allLessonsOpen,
             );
             const effectiveIsLocked = !isWeekUnlocked(
               week,
@@ -449,6 +451,7 @@ export function LessonsPage({
               lessonsPassed,
               publishedWeekIds,
               openWeekIds,
+              allLessonsOpen,
             );
             const lockLabel =
               lockReason === "prev-week-incomplete"
