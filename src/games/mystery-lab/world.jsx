@@ -3,6 +3,7 @@
    ============================================================ */
 import React from "react";
 import { WorldSprite } from "./ExpeditionMap.jsx";
+import { PondHealthyArt, PondPollutedArt } from "./art/scenes.jsx";
 
 function Cloud({ style }) {
   return (
@@ -20,7 +21,7 @@ function Pond({ sick = false, size = 240, label, dead = 0, hideFish = false }) {
   const h = size * 0.78;
   return (
     <svg width={w} height={h} viewBox="0 0 240 188" fill="none" style={{ display: "block" }}>
-      <image href={`/games/mystery-lab/cutscene/pond-${sick ? 'polluted' : 'healthy'}.png`} x="0" y="6" width="240" height="156" />
+      {sick ? <PondPollutedArt x="0" y="6" width="240" height="156" /> : <PondHealthyArt x="0" y="6" width="240" height="156" />}
       {/* Fish — suppressed when hideFish=true so caller can render interactive fish */}
       {!hideFish && !sick && (
         <g>

@@ -65,14 +65,19 @@ export function AnimalCellView({
   reducedMotion = false,
   particleBudget = 2,
   title = 'Animal cell',
+  // AnimalView nests this cell inside its magnifying lens: no card behind it,
+  // no stage class, and placed with x / y / width / height.
+  className = 'pc-cell',
+  isFramed = true,
+  ...placement
 }) {
   const animate = !reducedMotion;
   const perLane = (amount) => Math.min(particleBudget, Math.round(amount * particleBudget));
 
   return (
-    <svg className="pc-cell" viewBox="0 0 320 220" role="img" aria-label={title} preserveAspectRatio="xMidYMid meet">
+    <svg className={className} viewBox="0 0 320 220" role="img" aria-label={title} preserveAspectRatio="xMidYMid meet" {...placement}>
       <title>{title}</title>
-      <rect x="4" y="4" width="312" height="212" rx="14" fill="#fffaf0" stroke="rgba(43,36,23,0.12)" strokeWidth="1.5" />
+      {isFramed && <rect x="4" y="4" width="312" height="212" rx="14" fill="#fffaf0" stroke="rgba(43,36,23,0.12)" strokeWidth="1.5" />}
 
       {/* A weak cell's cytoplasm fades, so health shows in the picture too. */}
       <path d={MEMBRANE} fill="#fde3cc" fillOpacity={0.4 + 0.6 * (health / 100)} stroke="#d76d2e" strokeWidth="3" />

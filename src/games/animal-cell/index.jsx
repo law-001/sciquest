@@ -10,8 +10,8 @@ import { CellDoctor } from './CellDoctor';
 import { FuelTheCell } from './FuelTheCell';
 import { LEVELS, getLevel } from './levels';
 import { WaterInOut } from './WaterInOut';
-// NOTE: the plant cell game's stylesheet (all scoped under .pc-root) styles
-// this game too, so both cell games share one look.
+// NOTE: the plant cell game's stylesheet styles this game too, so both cell
+// games share one look.
 import '../plant-cell/styles.css';
 
 const GAME_ID = 'animal-cell';

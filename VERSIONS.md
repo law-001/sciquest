@@ -1000,46 +1000,50 @@ Staged changes: fix(security): scope student data reads to owner/staff, add sect
 - Admin portal no longer displays user/student emails: removed the email sub-line under names in Recent users, Users table + cards, and Students table + cards, and dropped the "(email)" from the Remove user / Wipe data confirm dialogs (`src/pages/AdminDashboardPage.jsx`). Users search still matches email. Teachers page keeps teacher emails.
 - Commit: Hide emails in the admin portal; show student codes only
 
+## VERSION_144
+- Added `supabase/seed_live_quest_general_knowledge.sql`: a 20-question "Grade 7 General Knowledge" Live Quest set (14 multiple-choice, 6 true/false; science, Philippine history/geography, math, art). Manual seed, not a migration — run in the Supabase SQL Editor. Gives every staff member their own copy; idempotent by title. Last question is double points.
+- Commit: Add Grade 7 general knowledge Live Quest seed set
+
 ## VERSION_145
-- Matter State Sandbox: the challenge hold-progress bar is now a progress ring inside the active challenge card, on the right edge ([ChallengePanel.jsx](src/games/matter-state-sandbox/ui/ChallengePanel.jsx)). The ring is absolutely positioned and the card always reserves its strip (`padding-right: 56px`), so the card no longer grows taller and pushes the HUD/stage down when a challenge starts progressing. Replaced `.sq-challenge-card__progress` / `.sq-progress-bar*` with `.sq-progress-ring*` in [index.css](src/index.css) (only this component used them).
-- Commit: Replace sandbox challenge progress bar with an in-card progress ring to stop layout shift
+- TEMPORARY: all games force-unlocked on the Games hub for testing. Real lesson gate in `isGameUnlocked` (`src/lib/games/registry.js`) is commented out and replaced by a `return true` stub. Revert before shipping.
+- Commit: Temporarily unlock all games for testing
 
 ## VERSION_146
-- Cell Division Lab, portrait phones/tablets: the stage is now at least 60% of the visible screen (was exactly 50%) and grows to take any height the HUD and notebook leave over, so there's no empty band at the bottom. The notebook takes only the height it needs, and when opened on a short screen its notes scroll instead of squeezing the stage ([PortraitGameFrame.css](src/components/games/PortraitGameFrame.css)).
-- Notes now start collapsed on every stacked layout (≤ 900px wide), not just phones ≤ 640px ([LabNotebook.jsx](src/games/cell-division-lab/ui/LabNotebook.jsx) `startsCollapsed`). Above 900px the notebook is a side column with no toggle, so it stays open there.
-- The stage drawing now fits the frame's shape instead of always fitting the full 1000-wide stage. On a narrow/tall frame the view closes in on the cell (down to 560 units wide), so the cell fills the stage rather than sitting small between empty bands; wide frames are unchanged. Anything outside the window is reachable by dragging. New `baseW` on the stage view, `baseWidthFor` / `stageWindow` / `canPanStageView` in [stage-zoom.js](src/games/cell-division-lab/ui/stage-zoom.js); a ResizeObserver in [ProcedureFrame.jsx](src/games/cell-division-lab/ui/ProcedureFrame.jsx) keeps it in step with the frame; [CellStage.jsx](src/games/cell-division-lab/ui/CellStage.jsx) reads the window size from it. Drag-to-pan now works whenever part of the stage is out of view, not only above 100% zoom.
-- Commit: Cell Division: 60%+ stage that fills leftover space, notes collapsed by default, frame-fitted cell view
+- Animal Cell, Level 1: the dog room is now vector art. New SVG sprite sheets in `public/games/animal-cell/art/` — `dog.svg` (`dog-active` / `dog-idle` / `dog-tired` / `dog-collapsed`), `bowl.svg` (`bowl-empty` / `bowl-half` / `bowl-full`), `particles.svg` (`particle-food` / `particle-breath`), `room.svg` (`window` with sky + sun, `cabinet`, `desk`). They replace the nine PNG sprites (deleted) and, for this game, plant-cell's window/sun PNGs and its 1.25 MB painted room backdrop (switched off in new `src/games/animal-cell/styles.css`, scoped `.ac-root`). ~29 KB of SVG in place of ~1.75 MB of PNG.
+- [AnimalView.jsx](src/games/animal-cell/AnimalView.jsx) rewritten as one responsive SVG scene: the 320 × 220 viewBox holds window, dog and bowl; wall and floor bleed past it and the furniture stands just outside it, so wide stages show more room and a phone held upright crops to the middle. Kibble and breath now start/end at each pose's mouth and nose.
+- Shared cell-game shell ([LabFrame.jsx](src/games/plant-cell/ui/LabFrame.jsx) + [styles.css](src/games/plant-cell/styles.css), so Plant Cell gets this too): fixed the page being wider than a phone (title pushed Restart and the sidebar text off-screen) by pinning the shell column to `minmax(0, 1fr)`. New phone layout (≤ 768px): 52px top bar with icon-only Exit and "Level N" stacked over the name; sidebar capped at 38% of the visible height and scrolling past it; quest eyebrow hidden; compact readout/equation; narration and answer pills stacked under the picture instead of covering it; sliders side by side at 44px tall.
+- Key terms are now a disclosure (`<details>`): open on desktop, folded on phones; opening scrolls them into view.
+- [animal-cell.md](docs/asset-prompts/animal-cell.md): added the Level 1 SVG sheet brief (ids, cell sizes, anchors, palette, rules).
+- Commit: Vector dog room and phone portrait layout for the Animal Cell game
 
 ## VERSION_147
-- Cell Division Lab: checkpoint gate fits a phone stage without scrolling. Gate spacing moved from inline styles to classes (`cdl-gate__stack`, `__readout*`, `__options`, `__hint`, `__feedback*`) so the ≤640px block can trim padding, gaps, fonts and option height.
-- Phones: after answering, the unpicked dimmed option is hidden to give its row back; ≤420px no longer wraps GO/WAIT onto their own line.
-- Checkpoint "Do this now" hint shortened to "Check the readout, pick GO or WAIT" so it stays on one line.
-- Commit: Compact cell division checkpoint gate so it fits phone screens without scrolling
+- Mystery Lab, landscape phones (≤ 520px tall): new layout block at the end of [expedition.css](src/games/mystery-lab/expedition.css), replacing the old map-only `max-height: 520px` rule. Phones in portrait already get the "rotate" overlay, so this is the phone layout.
+- Slim HUD (labels hidden, smaller pills) and compact screen headers (eyebrow hidden, 17px title, 44px buttons). Notch / home-bar safe-area padding on the HUD and page gutters.
+- Observation + Lab screens (new `ml-fit` class): the scene card fills the height left under the header instead of a fixed 260–460px box that forced scrolling; the sidebar is 240px and scrolls on its own.
+- Lab bench: title shrinks, beakers and tool descriptions hide, all five tool cards sit in one row along the bottom of the bench (new hook classes `ml-lab-title`, `ml-tool-btn`, `ml-tool-art`, `ml-tool-label`, `ml-tool-desc`, `ml-lab-beaker` in [screens-c.jsx](src/games/mystery-lab/screens-c.jsx)).
+- Map fills the height beside a 220px journal; Evidence Board comic panels drop to 88px tall (`ml-comic-panel` in [screens-d.jsx](src/games/mystery-lab/screens-d.jsx)).
+- Commit: Fit Mystery Lab gameplay screens to landscape phone screens
 
 ## VERSION_148
-- Cell Division Lab (phones, portrait): the game frame is pinned to `bottom: 0` instead of the JS-measured height, which came up short on iOS Safari and left an empty band under the game (`PortraitGameFrame.css`, scoped to `cell-division-lab` + `pointer: coarse`).
-- Stacked layout (≤900px) is now a grid: the stage takes all the height above the "Do this now" strip, and opened notes rise over the stage as a bottom sheet (up to the full stage height) instead of squeezing it, so they rarely need to scroll. Removed the old notebook max-height caps and the now-unused cell-division flex overrides in `PortraitGameFrame.css`.
-- Added `--cdl-shadow-up` token (light + dark) for the sheet's upward shadow.
-- Commit: Fill phone screen in cell division and open notes as a sheet over the stage
-
-## VERSION_143
-- XP Earned toasts are now icon-only (star) on mobile, matching the achievement toasts; full text returns from the `sm` breakpoint up and stays available to screen readers (`XpToast.jsx`).
-- Commit: Make XP toasts icon-only on mobile like achievement toasts
+- Mystery Lab is now drawn entirely in SVG. Every PNG it loaded (~65 files, 31 MB: clues, map sprites, ponds, lab bench + tools, mini-game props, intro cutscenes, opening map, title lockup, button icons, Detective Hoot) is redrawn as flat two-tone vector React components in the new [art/](src/games/mystery-lab/art/) folder: `clues.jsx`, `nature.jsx`, `buildings.jsx`, `lab.jsx`, `scenes.jsx`, `cutscenes.jsx`, `opening.jsx`, plus the `Art.jsx` wrapper (`label` → `role="img"` + `aria-label`, otherwise `aria-hidden`).
+- Observation scene ([screens-b.jsx](src/games/mystery-lab/screens-b.jsx)) is one `<svg viewBox="0 0 1200 520">`. The backdrop bleeds far past the viewBox so any card shape is filled, and the clues are `<g role="button">` parts of the picture (keyboard: Tab + Enter/Space, dashed focus ring), so they scale with the scene and never drift. Clue positions live in `SCENE_CLUES` (scene units). Replaces `CLUE_POS`, `ClueWrapper`, `ClueSprite` and the PNG backdrop.
+- Swapped every `<img>`/`<image>`/CSS `url()` in [screens-a.jsx](src/games/mystery-lab/screens-a.jsx), [screens-c.jsx](src/games/mystery-lab/screens-c.jsx), [ExpeditionMap.jsx](src/games/mystery-lab/ExpeditionMap.jsx) (`WorldSprite` is now a name → component map) and [world.jsx](src/games/mystery-lab/world.jsx). Cover/top-anchored crops use `preserveAspectRatio`; CSS gains `aspect-ratio` where elements size from one side, `img` selectors now target `svg` / `.ml-world-sprite`, and the dead `--opening-map` variable is gone.
+- Deleted `public/games/mystery-lab/` (all PNGs, `PROMPTS.md`, `preview.html`). [mystery-lab-lab-tent.md](docs/asset-prompts/mystery-lab-lab-tent.md) marked superseded.
+- Commit: Redraw all Mystery Lab art as responsive inline SVG and drop the PNG assets
 
 ## VERSION_149
-- Cell Division Lab (stacked ≤900px): the "Do this now" strip is a fixed height, so the stage no longer resizes as the hint text changes. The hint box is two lines tall (`height: 2.8em`), one-line hints are centred, and longer hints step down in size (`data-fit` 1 → 2, set by `fitToBox` in `LabNotebook.jsx` with a ResizeObserver); only a hint that still overflows at the smallest size lets the box grow.
-- The "Carry on…" submit button now sits beside the hint (new `.cdl-instruct__row`) instead of under it on stacked layouts, so it appearing mid-step doesn't change the strip height. Desktop layout unchanged.
-- Commit: Keep cell division instruction strip at a fixed height on phones
+- Mystery Lab: put the opening screen and the four intro cutscenes back on their original PNG art (the SVG redraw is only wanted for gameplay). [screens-a.jsx](src/games/mystery-lab/screens-a.jsx) and the cutscene/opening/Hoot rules in [styles.css](src/games/mystery-lab/styles.css) are back to their pre-VERSION_148 state, and the 18 PNGs they load (`cutscene/*`, `detective-hoot.png`, opening map, title lockup, button icons) are restored under `public/games/mystery-lab/`.
+- Removed the now-unused `art/cutscenes.jsx`, `art/opening.jsx` and `DaisyShape` in [nature.jsx](src/games/mystery-lab/art/nature.jsx). Map, observation, lab and mini-game art stay SVG.
+- Commit: Restore original PNG intro and cutscenes in Mystery Lab, keep SVG gameplay art
 
 ## VERSION_150
-- Cell Division Lab (stacked ≤900px): the notes sheet now slides up out of the "Do this now" strip when opened (0.38s ease-out) and slides back down when closed (0.26s). Collapsed is `visibility: hidden` + `translateY(100% + 24px)` instead of `display: none`; the strip got `position: relative; z-index: 6` so the sheet passes behind it.
-- The Notes toggle chevron is a single ▲ that rotates 180° when open instead of swapping characters.
-- Both transitions are off under the game's `reducedMotion` (`.cdl-app--still`) and `prefers-reduced-motion`.
-- Commit: Animate cell division notes sheet sliding up from the instruction strip
+- Mystery Lab, landscape phones (≤ 520px tall): the top nav bar (HUD) is hidden and a round pause button sits in the top-right corner instead, same look as the Quake Ready / Food Chain pause button (two bars, 44px tap target). It opens a "PAUSED" menu (native `<dialog>`: Esc closes, focus is trapped and returned) with the HUD's info and controls: tests left, XP, case progress, Resume, Sound on/off, Light/Dark mode, Exit game.
+- New `PauseMenu` in [shared.jsx](src/games/mystery-lab/shared.jsx) (+ `logOut` icon), rendered next to the HUD in [index.jsx](src/games/mystery-lab/index.jsx) on gameplay screens only (not the opening/intro). Styles + the phone swap in [expedition.css](src/games/mystery-lab/expedition.css); screens get a 54px right gutter on phones so the button never covers their own buttons. Removed the now-unused slim-HUD phone rules. Desktop/tablet unchanged.
+- Commit: Replace Mystery Lab top bar with a pause button and menu on landscape phones
 
 ## VERSION_151
-- Added a dev-only viewport readout (`src/components/games/ViewportDebug.jsx`), shown in games when the dev server is opened with `?vp`. Lists innerHeight, visualViewport, documentElement, screen, 100svh/lvh/dvh probes, safe-area bottom and the game frame's bottom, to find which value changes when iOS browser toolbars minimise. Lazy-imported behind `import.meta.env.DEV` in `GamePlayPage.jsx`, so it is absent from production builds (verified). Temporary — remove once toolbar detection is built.
-- Commit: Add dev-only viewport readout for diagnosing iOS toolbar heights
+- Mystery Lab: removed the purple/blue/yellow oil-sheen stripes from the polluted pond art (`PondPollutedShape` in [scenes.jsx](src/games/mystery-lab/art/scenes.jsx)) — affects the Pond A observation scene and the case-report pond.
+- Commit: Remove oil-sheen stripes from Mystery Lab polluted pond
 
 ## VERSION_152
 - Removed the temporary dev-only viewport readout (`ViewportDebug.jsx` and its hook-up in `GamePlayPage.jsx`). Its readings showed Chrome on iPhone reports identical heights with the toolbar expanded or minimised, so the freed band can't be detected; decided to leave the layout as is.
@@ -1052,3 +1056,42 @@ Staged changes: fix(security): scope student data reads to owner/staff, add sect
 - Wired the switches into `lessonGating.js` (`allOpen` param on `isWeekUnlocked` / `weekLockReason`), `LessonsPage.jsx`, `LessonContentPage.jsx` + `LessonTemplate.jsx` (lesson tab bar), and `App.jsx` (signature-interactive hold, Games hub `bypassLocks`, no "game unlocked" toast while games are open).
 - Admin Settings tab: removed the placeholder School Profile / Branding / Notifications / Integrations sections (none were saved anywhere) and the now-unused `ScrollTrigger` registration and icon imports. Teacher Settings tab: replaced the "coming soon" placeholder.
 - Commit: Add open-all lessons/quizzes/games switches to portal Settings
+- Mystery Lab observation scene: re-spaced the clues so they sit where they make sense and stop crowding the reeds and pond rim (`SCENE_CLUES` in [screens-b.jsx](src/games/mystery-lab/screens-b.jsx)). Pond A: chemical vapour rises off the water at the left, dead fish float mid-pond (bigger), the murky patch sits where the factory sludge flows in, the thermometer is staked in the right bank. Pond B: clear-water ripples upper-left, healthy fish mid-pond (bigger), thermometer on the right bank. Drain pipe unchanged.
+- Commit: Re-space Mystery Lab observation clues across the pond
+
+## VERSION_153
+- Animal Cell Level 1: redrew the dog sprite sheet [dog.svg](public/games/animal-cell/art/dog.svg). Filled, tapered legs with rounded paws replace the stroked tubes. The body and neck are one smooth shape with a haunch line and belly shading, the head is rounder with a cream muzzle, a bigger eye and a cheek blush, and the dog now wears a teal collar with a yellow tag and has a soft ground shadow. Active: trotting legs, ear flying back, tail up, tongue out. Idle: standing, ear hanging. Tired: sitting with its head drooped, half-closed eyes, a worried brow and a sweat drop. Collapsed: lying flat with its head on its front paws and eyes closed.
+- Same ids, 220 × 180 cells, paws on y = 172 and the same mouth/nose anchors, so [AnimalView.jsx](src/games/animal-cell/AnimalView.jsx) is unchanged. Added the collar/tag/sweat colours to [animal-cell.md](docs/asset-prompts/animal-cell.md).
+- Commit: Redraw the Animal Cell dog sprites with cleaner shapes, collar and clearer poses
+
+## VERSION_154
+- Animal Cell Level 1: the room view now has a magnifying lens floating above the dog that shows one of its cells live (glucose/oxygen/energy/CO₂ streams, cytoplasm fading with health). A translucent cone runs from a dashed ring on the dog's body (it follows each pose) up to the lens, so one picture shows the whole animal and the inside of a cell together. The "Inside a cell" toggle still opens the full-size labelled cell. Lens geometry (`LENS`, `LENS_CELL_SCALE`, per-pose `body` anchors) is in [AnimalView.jsx](src/games/animal-cell/AnimalView.jsx); the screen-reader label now mentions the lens.
+- [AnimalCellView.jsx](src/games/animal-cell/AnimalCellView.jsx): new optional `className`, `isFramed` and placement props (x / y / width / height) so it can nest inside another SVG. The defaults keep Levels 1 and 3's normal cell view unchanged.
+- Commit: Add a live magnified-cell lens to the Animal Cell dog view
+
+## VERSION_155
+- Animal Cell Level 1 lens: moved to the right-hand wall beside the dog and made bigger (`LENS` now `{ x: 254, y: 70, r: 64 }`, `LENS_CELL_SCALE` 0.45), in [AnimalView.jsx](src/games/animal-cell/AnimalView.jsx). The dog moved left under the window (`DOG_X` 186 → 120) to make room. The cone is now drawn behind the dog so it doesn't wash over its head, and the breath puffs go forward and slightly down (`l 34 4`) so they don't run into the lens.
+- Commit: Move the Animal Cell magnifying lens beside the dog and enlarge it
+
+## VERSION_156
+- Animal Cell Level 1 lens moved to the left-hand wall (`LENS = { x: 72, y: 72, r: 64 }`) in [AnimalView.jsx](src/games/animal-cell/AnimalView.jsx). The dog moved back right (`DOG_X` 190). The window moved to the right wall, smaller (80 × 94 at 214, 10) so its sill clears the dog's head, and its floor sunlight and wall glow moved with it. Breath puffs go back up and to the right (`l 46 -38`).
+- Commit: Move the Animal Cell lens to the left wall and the window to the right
+
+## VERSION_157
+- Animal Cell Level 1: the magnifying lens is now a button. Clicking it (or Enter/Space when focused) smoothly grows it 1.5× into the middle of the room (`LENS_ZOOM = { x: 160, y: 110, scale: 1.5 }`) so the cell and its labels are readable, with a 30% dark tint over the rest of the room. Clicking the lens again, clicking the tint or pressing Escape zooms back out. A "Tap the lens to zoom in" hint sits under the lens when it's small. The animation uses transform/opacity only and is off with the game's or the OS's reduced-motion setting. The focus ring is an orange lens rim. The scene SVG is now `role="group"` (an `img` can't contain a button). Files: [AnimalView.jsx](src/games/animal-cell/AnimalView.jsx), [styles.css](src/games/animal-cell/styles.css).
+- Commit: Click the Animal Cell lens to zoom into the magnified cell
+
+## VERSION_158
+- Plant Cell is now all SVG, like the Animal Cell game. All 49 PNGs in `public/games/plant-cell/art/` (≈ 11 MB: painted room plates, furniture, five plant stages, pot, soil, window, sun, beam, particles, full cell, water-cell parts, unused stoma/leaf art) and its `PROMPTS.md` are deleted.
+  - New sprite sheets: [room.svg](public/games/plant-cell/art/room.svg) (`window-frame` with empty glass, `cabinet` with watering can + leaf pin board, `workbench` with microscope + terrarium + lamp) and [particles.svg](public/games/plant-cell/art/particles.svg) (`particle-sunlight` / `-water` / `-co2` / `-glucose` / `-oxygen`).
+  - [PlantView.jsx](src/games/plant-cell/ui/PlantView.jsx) rewritten as one responsive SVG room (same approach as AnimalView): wall and floor bleed past the 320 × 220 viewBox so wide stages and upright phones show more room instead of bands. Layout matches the dog room: magnifying lens on the left wall, plant in the middle, window on the right wall. The plant is drawn in code from one droop number: the leaves turn down, narrow and fade from green to olive, and the stem tip flops, smoothly instead of cross-fading five pictures. Pot, soil (dry → wet colour), sun, moon, rain, curtains, bag, salt and drought cracks are all inline SVG.
+  - Plant rooms get the same magnifying lens as the dog: a live leaf cell with a cone to a leaf, click to zoom 1.5×. The lens is now one shared component, [MagnifierLens.jsx](src/games/plant-cell/ui/MagnifierLens.jsx) + [LensCone.jsx](src/games/plant-cell/ui/LensCone.jsx), used by both PlantView and [AnimalView.jsx](src/games/animal-cell/AnimalView.jsx). Its CSS moved to the plant stylesheet as `pc-lens*`; the now-empty `src/games/animal-cell/styles.css` is deleted. Level 1 passes `cellRate` so its lens cell photosynthesises even though the room hides the outputs.
+  - [CellView.jsx](src/games/plant-cell/ui/CellView.jsx) draws the cell inline from [organelles.js](src/games/plant-cell/data/organelles.js), so the Level 3 hotspots finally sit on the organelles. The vacuole grows with `vacuoleFill`. Two ribosome spots moved inside the membrane. It also takes `className` and placement props so it can sit in the lens.
+  - [WaterCell.jsx](src/games/plant-cell/ui/WaterCell.jsx) (Level 2 in both cell games): wall, membrane, vacuole, nucleus, chloroplasts, turgor arrows, animal cell and burst scraps are plain SVG shapes.
+- Briefs: [plant-cell.md](docs/asset-prompts/plant-cell.md) rewritten as the all-SVG brief. [plant-cell-water-cell.md](docs/asset-prompts/plant-cell-water-cell.md) marked superseded. [animal-cell.md](docs/asset-prompts/animal-cell.md) no longer points at deleted PNGs.
+- Not changed: `src/assets/plantcell.png` (the game card thumbnail, also used by the Week 13 lesson).
+- Commit: Convert Plant Cell art to SVG with a responsive room scene and shared magnifier lens
+
+## VERSION_159
+- About page: replaced Miguel's light-mode team photo with new formal headshot (`src/assets/MIGUEL.jpg`, 800×800 JPG, ~58 KB); removed old `MIGUEL.png`; updated import in `AboutPage.jsx`.
+- Commit: Update Miguel's About page photo with new headshot

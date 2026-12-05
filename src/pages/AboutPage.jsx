@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { BookOpen, Trophy, Users, Sparkles, Brain, Target } from "lucide-react";
 import Card from "../components/Card"; // Default import
 import { useTheme } from "../context/ThemeContext";
-import miguelPhoto from "../assets/MIGUEL.png";
+import miguelPhoto from "../assets/MIGUEL.jpg";
 import aezenPhoto from "../assets/AEZEN.png";
 import cheskaPhoto from "../assets/CHESKA.png";
 import markPhoto from "../assets/MARK.png";
@@ -79,7 +79,7 @@ export function AboutPage({ onBlacked }) {
   const team = [
     {
       name: "Mark Dumayag",
-      role: "Full Stack Developer",
+      role: "Full-Stack Developer",
       initials: "MD",
       color: "bg-secondary-100 text-secondary-700",
       image: markPhoto,
@@ -87,7 +87,7 @@ export function AboutPage({ onBlacked }) {
     },
     {
       name: "Miguel Porciuncula",
-      role: "Backend Developer",
+      role: "Full-Stack Developer",
       initials: "MP",
       color: "bg-primary-100 text-primary-700",
       image: miguelPhoto,
@@ -96,7 +96,7 @@ export function AboutPage({ onBlacked }) {
     {
       name: "Francesca Ricafort",
       nameDark: "Francesca Nicafort",
-      role: "Fashionista",
+      role: "Research & Documentation Lead",
       initials: "FR",
       color: "bg-accent-100 text-accent-700",
       image: cheskaPhoto,
@@ -104,7 +104,7 @@ export function AboutPage({ onBlacked }) {
     },
     {
       name: "Aezen Alcantara",
-      role: "Motorista",
+      role: "Founding Visionary",
       initials: "AC",
       color: "bg-accent-100 text-accent-700",
       image: aezenPhoto,

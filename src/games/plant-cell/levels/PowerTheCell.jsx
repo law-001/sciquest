@@ -141,6 +141,7 @@ export function PowerTheCell({
           soil={controls.water}
           health={sim.health}
           turgor={100}
+          cellRate={sim.rate}
           reducedMotion={reducedMotion}
           particleBudget={particleBudget}
           title="The plant by the window"

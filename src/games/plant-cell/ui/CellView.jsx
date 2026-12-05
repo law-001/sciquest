@@ -3,14 +3,16 @@ import {
   MITOCHONDRIA_SPOTS,
   NUCLEUS,
   ORGANELLES,
+  RIBOSOME_SPOTS,
   VACUOLE,
 } from '../data/organelles';
 
 // The one plant cell every level draws. It takes plain numbers and renders the
 // cell in that state — it holds no simulation of its own.
 //
-// Coordinates all live in the 320 x 220 viewBox; the shapes are deliberately
-// simple so they can be swapped for artwork later without touching the layout.
+// Coordinates all live in the 320 x 220 viewBox and the organelles are drawn
+// straight from data/organelles.js, so the art and the Level 3 hotspots always
+// sit on the same spot.
 
 const VIEW_W = 320;
 const VIEW_H = 220;
@@ -37,14 +39,15 @@ const STREAM_COLOR = {
   waterOut: '#5aa9e6',
 };
 
+const PARTICLES = '/games/plant-cell/art/particles.svg';
 const STREAM_SPRITE = {
-  light: '/games/plant-cell/art/particle-sunlight.png',
-  water: '/games/plant-cell/art/particle-water.png',
-  waterIn: '/games/plant-cell/art/particle-water.png',
-  waterOut: '/games/plant-cell/art/particle-water.png',
-  co2: '/games/plant-cell/art/particle-co2.png',
-  glucose: '/games/plant-cell/art/particle-glucose.png',
-  oxygen: '/games/plant-cell/art/particle-oxygen.png',
+  light: `${PARTICLES}#particle-sunlight`,
+  water: `${PARTICLES}#particle-water`,
+  waterIn: `${PARTICLES}#particle-water`,
+  waterOut: `${PARTICLES}#particle-water`,
+  co2: `${PARTICLES}#particle-co2`,
+  glucose: `${PARTICLES}#particle-glucose`,
+  oxygen: `${PARTICLES}#particle-oxygen`,
 };
 
 function Stream({ kind, lanes, perLane, duration, animate }) {
@@ -57,28 +60,16 @@ function Stream({ kind, lanes, perLane, duration, animate }) {
       {lanes.map((d, laneIndex) => (
         <g key={`${kind}-${laneIndex}`}>
           <path d={d} fill="none" stroke={color} strokeWidth="1.2" strokeDasharray="3 5" opacity="0.35" />
-          {animate
-            && Array.from({ length: perLane }, (_, i) => (
-              sprite ? (
-                <image key={i} href={sprite} x={-radius} y={-radius} width={radius * 2} height={radius * 2}>
-                  <animateMotion
-                    path={d}
-                    dur={`${duration}s`}
-                    begin={`${-(i * duration) / perLane}s`}
-                    repeatCount="indefinite"
-                  />
-                </image>
-              ) : (
-                <circle key={i} r={radius} fill={color} opacity="0.9">
-                  <animateMotion
-                    path={d}
-                    dur={`${duration}s`}
-                    begin={`${-(i * duration) / perLane}s`}
-                    repeatCount="indefinite"
-                  />
-                </circle>
-              )
-            ))}
+          {animate && Array.from({ length: perLane }, (_, i) => (
+            <use key={i} href={sprite} x={-radius} y={-radius} width={radius * 2} height={radius * 2}>
+              <animateMotion
+                path={d}
+                dur={`${duration}s`}
+                begin={`${-(i * duration) / perLane}s`}
+                repeatCount="indefinite"
+              />
+            </use>
+          ))}
         </g>
       ))}
     </g>
@@ -116,8 +107,7 @@ function Hotspot({ id, x, y, w, h, rx, label, selected, onSelect }) {
 }
 
 export function CellView({
-  // 0–1, how hard photosynthesis is running.
-  // 0–1, how hard respiration is running.
+  // 0–100, how full the central vacuole is.
   vacuoleFill = 40,
   photosynthesis = null,
   waterFlow = null,
@@ -126,6 +116,10 @@ export function CellView({
   reducedMotion = false,
   particleBudget = 2,
   title = 'Plant cell',
+  // The room scenes nest this cell inside their magnifying lens: no stage
+  // class, and placed with x / y / width / height.
+  className = 'pc-cell',
+  ...placement
 }) {
   // A cell short of water pulls its membrane away from the wall — the gap is
   // exactly what plasmolysis looks like down a microscope.
@@ -138,29 +132,59 @@ export function CellView({
 
   return (
     <svg
-      className="pc-cell"
+      className={className}
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
       role="img"
       aria-label={title}
       preserveAspectRatio="xMidYMid meet"
+      {...placement}
     >
       <title>{title}</title>
 
-      {/* Cell wall — the outermost layer, thick and rigid. */}
+      <g aria-hidden="true">
+        {/* Cell wall — the outermost layer, thick and rigid. */}
+        <rect x="5" y="3" width="310" height="214" rx="26" fill="#8DB255" stroke="#4E7A2C" strokeWidth="2.5" />
+        <path d="M 22 10 C 14 12 11 18 11 28" fill="none" stroke="#C5E09A" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M 298 210 C 306 208 309 202 309 192" fill="none" stroke="#6E9A3C" strokeWidth="2.5" strokeLinecap="round" />
 
-      {/* Cytoplasm, held inside the cell membrane. */}
+        {/* Cell membrane, holding the cytoplasm. */}
+        <rect x="16" y="14" width="288" height="192" rx="18" fill="#DCEEDC" stroke="#2E7D64" strokeWidth="3" />
+        {[[84, 66], [240, 112], [118, 170], [206, 60], [60, 172], [262, 190]].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" fill="#B9D7BC" />
+        ))}
 
-      {/* Vacuole — the store. Grows and shrinks with what is in it. */}
+        {/* Vacuole — the store. Grows and shrinks with what is in it. */}
+        <ellipse cx={VACUOLE.x} cy={VACUOLE.y} rx={vacRx} ry={vacRy} fill="#B5DEF5" stroke="#5AAEE6" strokeWidth="2.5" />
+        <ellipse cx={VACUOLE.x - vacRx * 0.4} cy={VACUOLE.y - vacRy * 0.45} rx={vacRx * 0.32} ry={vacRy * 0.2} fill="#E3F4FC" />
 
-      {/* Nucleus, pushed to the side by the vacuole. */}
+        {/* Nucleus, pushed to the side by the vacuole. */}
+        <circle cx={NUCLEUS.x} cy={NUCLEUS.y} r={NUCLEUS.r} fill="#C7A6EC" stroke="#7E4CB8" strokeWidth="2.5" />
+        <circle cx={NUCLEUS.x + 6} cy={NUCLEUS.y + 3} r={NUCLEUS.r * 0.38} fill="#8A55C4" />
+        <ellipse cx={NUCLEUS.x - 9} cy={NUCLEUS.y - 10} rx="6" ry="3.5" fill="#E7D8F7" transform={`rotate(-30 ${NUCLEUS.x - 9} ${NUCLEUS.y - 10})`} />
 
-      {/* A unified illustration prevents the wall, membrane and organelles from
-          reading as mismatched layers. Functional overlays remain above it. */}
-      <image
-        href="/games/plant-cell/art/full-cell.png"
-        x="0" y="0" width={VIEW_W} height={VIEW_H}
-        preserveAspectRatio="none"
-      />
+        {CHLOROPLAST_SPOTS.map(({ x, y, tilt }) => (
+          <g key={`${x}-${y}`} transform={`rotate(${tilt} ${x} ${y})`}>
+            <ellipse cx={x} cy={y} rx="17" ry="9.5" fill="#8FD16A" stroke="#3F8F3A" strokeWidth="2" />
+            {[-8, 0, 8].map((dx) => (
+              <g key={dx} fill="#4CA84A" stroke="#2E7D32" strokeWidth="0.7">
+                <ellipse cx={x + dx} cy={y - 2} rx="3.4" ry="1.7" />
+                <ellipse cx={x + dx} cy={y + 1.4} rx="3.4" ry="1.7" />
+              </g>
+            ))}
+          </g>
+        ))}
+
+        {MITOCHONDRIA_SPOTS.map(({ x, y, tilt }) => (
+          <g key={`${x}-${y}`} transform={`rotate(${tilt} ${x} ${y})`}>
+            <ellipse cx={x} cy={y} rx="15" ry="8" fill="#F08A4B" stroke="#B4531F" strokeWidth="2" />
+            <path d={`M ${x - 10} ${y} q 2.5 -6 5 0 t 5 0 t 5 0 t 5 0`} fill="none" stroke="#FDE3CC" strokeWidth="1.5" strokeLinecap="round" />
+          </g>
+        ))}
+
+        {RIBOSOME_SPOTS.map(({ x, y }) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="2.2" fill="#C98B4E" stroke="#86552F" strokeWidth="0.8" />
+        ))}
+      </g>
 
       {photosynthesis && (
         <g>

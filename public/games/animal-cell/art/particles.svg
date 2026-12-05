@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32" width="64" height="32">
+  <!-- Animal Cell, Level 1 — the two particles that stream around the dog.
+       ids: particle-food (32 x 32, one kibble), particle-breath (32 x 22, a puff). -->
+  <defs>
+    <symbol id="particle-food" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="12" fill="#E07A35" stroke="#9A4A1C" stroke-width="2.5"/>
+      <ellipse cx="12" cy="12" rx="4.5" ry="3.2" fill="#F7B07A" opacity="0.85"/>
+      <circle cx="19.5" cy="19.5" r="2.2" fill="#B85B24"/>
+    </symbol>
+
+    <symbol id="particle-breath" viewBox="0 0 32 22">
+      <path d="M7 19 C2.5 19 2 12.5 7 11.5 C7 5.5 15 3.5 18 8.5 C21 4.5 29 6.5 28 12 C31.5 13 31 19 26.5 19 Z" fill="#A9E4E0" stroke="#2BAFA9" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M9 12 C10 9.5 12.5 8.5 15 9" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
+    </symbol>
+  </defs>
+
+  <use href="#particle-food" x="0" y="0" width="32" height="32"/>
+  <use href="#particle-breath" x="32" y="5" width="32" height="22"/>
+</svg>

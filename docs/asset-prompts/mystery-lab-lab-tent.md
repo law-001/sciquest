@@ -1,5 +1,10 @@
 # Codex asset prompt — Mystery Lab: the Lab Tent and its five mini-games
 
+> **Superseded (VERSION_148).** Mystery Lab's gameplay art is now hand-drawn SVG in
+> `src/games/mystery-lab/art/` (`lab.jsx` holds everything this brief describes) and these PNGs
+> were removed. Only the opening screen and intro cutscenes still use PNGs. Kept only as a
+> record of the original art direction.
+
 **Raster, not vector.** These assets come out of Codex's *image generation*
 model as PNGs with real painted shading. The tent, the bench and every
 mini-game prop are currently drawn as plain inline SVG; each PNG below replaces
