@@ -1046,6 +1046,16 @@ Staged changes: fix(security): scope student data reads to owner/staff, add sect
 - Commit: Remove oil-sheen stripes from Mystery Lab polluted pond
 
 ## VERSION_152
+- Removed the temporary dev-only viewport readout (`ViewportDebug.jsx` and its hook-up in `GamePlayPage.jsx`). Its readings showed Chrome on iPhone reports identical heights with the toolbar expanded or minimised, so the freed band can't be detected; decided to leave the layout as is.
+- Corrected the comment on the cell-division frame rule in `PortraitGameFrame.css` to record that finding.
+- Commit: Remove viewport debug readout; document iOS Chrome toolbar limitation
+
+## VERSION_153
+- Added three course-wide "open all" switches — Open all lessons, Open all quizzes, Open all games — to the Settings tab of both the admin and teacher portals (shared `src/components/portal/UnlockSettingsPanel.jsx`). When a switch is on, students skip that scope's prerequisites: lessons/weeks open without the previous quiz or week, a quiz opens without the lesson's signature interactive, every game opens without its related lesson. Publish / hide / schedule settings still apply.
+- New `course_unlock_settings` table (one row per scope, missing row = off) with RLS (signed-in read, staff write — flagged tighten-before-production) and realtime, in `supabase/migrations/20261205000000_course_unlock_settings.sql`; `supabase/schema.sql` updated. Data access in new `src/lib/unlockSettings.js`.
+- Wired the switches into `lessonGating.js` (`allOpen` param on `isWeekUnlocked` / `weekLockReason`), `LessonsPage.jsx`, `LessonContentPage.jsx` + `LessonTemplate.jsx` (lesson tab bar), and `App.jsx` (signature-interactive hold, Games hub `bypassLocks`, no "game unlocked" toast while games are open).
+- Admin Settings tab: removed the placeholder School Profile / Branding / Notifications / Integrations sections (none were saved anywhere) and the now-unused `ScrollTrigger` registration and icon imports. Teacher Settings tab: replaced the "coming soon" placeholder.
+- Commit: Add open-all lessons/quizzes/games switches to portal Settings
 - Mystery Lab observation scene: re-spaced the clues so they sit where they make sense and stop crowding the reeds and pond rim (`SCENE_CLUES` in [screens-b.jsx](src/games/mystery-lab/screens-b.jsx)). Pond A: chemical vapour rises off the water at the left, dead fish float mid-pond (bigger), the murky patch sits where the factory sludge flows in, the thermometer is staked in the right bank. Pond B: clear-water ripples upper-left, healthy fish mid-pond (bigger), thermometer on the right bank. Drain pipe unchanged.
 - Commit: Re-space Mystery Lab observation clues across the pond
 

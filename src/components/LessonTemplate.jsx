@@ -142,6 +142,8 @@ export function LessonTemplate({
   // button stays hidden) until its signature interactive is done.
   isInteractiveRequired = false,
   isInteractiveDone = false,
+  // The course-wide "Open all lessons" switch: no lesson tab is locked.
+  lessonsOpen = false,
   quizLocked = false,
   personalQuizGrant = null,
   // The quiz's scheduled window ({ from, until } ISO instants) and where the
@@ -413,7 +415,11 @@ export function LessonTemplate({
                 const prev = idx > 0 ? weekLessons[idx - 1] : null;
                 const prevPassed = prev ? lessonsPassed.includes(prev.id) : true;
                 const isLocked =
-                  !UNLOCK_ALL && !isActive && !isPassed && !prevPassed;
+                  !UNLOCK_ALL &&
+                  !lessonsOpen &&
+                  !isActive &&
+                  !isPassed &&
+                  !prevPassed;
                 const isClickable = !isLocked;
                 const lockTitle = isLocked
                   ? `Submit the quiz for "${prev?.title ?? "the previous lesson"}" first`

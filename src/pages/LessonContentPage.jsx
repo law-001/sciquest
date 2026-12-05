@@ -15,6 +15,7 @@ export function LessonContentPage({
   isInteractiveRequired = false,
   isInteractiveDone = false,
   onLessonSelect,
+  lessonsOpen = false,
   quizLocked = false,
   personalQuizGrant = null,
   quizWindow = null,
@@ -42,6 +43,7 @@ export function LessonContentPage({
       isInteractiveRequired={isInteractiveRequired}
       isInteractiveDone={isInteractiveDone}
       onLessonSelect={onLessonSelect}
+      lessonsOpen={lessonsOpen}
       quizLocked={quizLocked}
       personalQuizGrant={personalQuizGrant}
       quizWindow={quizWindow}

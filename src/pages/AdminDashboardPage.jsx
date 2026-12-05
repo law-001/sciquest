@@ -15,10 +15,6 @@ import {
   Shield,
   LogOut,
   ChevronDown,
-  Bell,
-  Building2,
-  Palette,
-  Link2,
   Clock,
   CheckCircle2,
   UserX,
@@ -39,6 +35,7 @@ import {
   PortalShell,
   ProportionBar,
   TabHead,
+  UnlockSettingsPanel,
 } from "../components/portal";
 import { cn } from "../lib/utils";
 import {
@@ -65,9 +62,6 @@ import { QUIZZES_DATA } from "../data/quizzesweek-01";
 import { questionUnits } from "../lib/xp-config";
 import { weekMaxXp } from "../lib/week-xp";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 // ─── Modal Base ───────────────────────────────────────────────────────────────
 
@@ -2199,218 +2193,14 @@ function QuizzesTab() {
 
 // ─── Settings Tab ─────────────────────────────────────────────────────────────
 
-function Toggle({ defaultChecked = false }) {
-  const [on, setOn] = useState(defaultChecked);
-  return (
-    <button
-      onClick={() => setOn(!on)}
-      aria-pressed={on}
-      className={cn(
-        "relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400",
-        on ? "bg-primary-600" : "bg-stone-300 dark:bg-stone-600",
-      )}
-    >
-      <span
-        className={cn(
-          "inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform",
-          on ? "translate-x-6" : "translate-x-1",
-        )}
-      />
-    </button>
-  );
-}
-
-function SettingsInput({ placeholder, defaultValue }) {
-  return (
-    <input
-      defaultValue={defaultValue}
-      placeholder={placeholder}
-      className="px-3 py-2 rounded-xl border border-orange-200 dark:border-stone-600 bg-white dark:bg-stone-700 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-primary-400"
-    />
-  );
-}
-
-function SettingRow({ label, hint, children }) {
-  return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-3 py-3.5 border-b border-orange-100 dark:border-stone-700 last:border-0 last:pb-0">
-      <div className="flex-1">
-        <p className="text-sm font-bold text-stone-800 dark:text-stone-200">
-          {label}
-        </p>
-        {hint && (
-          <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-            {hint}
-          </p>
-        )}
-      </div>
-      <div className="shrink-0">{children}</div>
-    </div>
-  );
-}
-
-function SettingsSection({ icon, title, description, children }) {
-  return (
-    <PortalPanel className="settings-section p-5">
-      <div className="flex items-start gap-4 mb-5">
-        <div className="w-10 h-10 rounded-xl bg-stone-100 dark:bg-stone-700 flex items-center justify-center text-stone-600 dark:text-stone-300 shrink-0">
-          {icon}
-        </div>
-        <div>
-          <h3 className="font-black text-stone-900 dark:text-white">{title}</h3>
-          <p className="text-sm text-stone-500 dark:text-stone-400">
-            {description}
-          </p>
-        </div>
-      </div>
-      <div className="pl-14">{children}</div>
-    </PortalPanel>
-  );
-}
-
 function SettingsTab() {
-  const containerRef = useRef(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from(".anim-heading", {
-        y: 18,
-        opacity: 0,
-        duration: 0.45,
-        ease: "power2.out",
-      });
-      ScrollTrigger.batch(".settings-section", {
-        onEnter: (batch) =>
-          gsap.from(batch, {
-            y: 28,
-            opacity: 0,
-            duration: 0.5,
-            stagger: 0.1,
-            ease: "power2.out",
-            clearProps: "all",
-          }),
-        start: "top 90%",
-      });
-    }, containerRef);
-    return () => ctx.revert();
-  }, []);
-
   return (
-    <div className="space-y-4" ref={containerRef}>
-      <div className="anim-heading">
-        <TabHead
-          title="Settings"
-          subtitle="Configure your SciQuest platform"
-        />
-      </div>
-
-      <SettingsSection
-        icon={<Building2 className="w-5 h-5" />}
-        title="School Profile"
-        description="Basic information about your institution"
-      >
-        <SettingRow
-          label="School Name"
-          hint="Displayed in the app and outgoing emails"
-        >
-          <SettingsInput defaultValue="SciQuest Academy" />
-        </SettingRow>
-        <SettingRow
-          label="School Email"
-          hint="Used for system notifications and replies"
-        >
-          <SettingsInput placeholder="admin@school.edu" />
-        </SettingRow>
-        <SettingRow
-          label="School Address"
-          hint="For reports and official documents"
-        >
-          <SettingsInput placeholder="123 Education Lane" />
-        </SettingRow>
-      </SettingsSection>
-
-      <SettingsSection
-        icon={<Palette className="w-5 h-5" />}
-        title="Branding"
-        description="Customize the look and feel of the platform"
-      >
-        <SettingRow label="App Name" hint="Shown in the browser tab and emails">
-          <SettingsInput defaultValue="SciQuest" />
-        </SettingRow>
-        <SettingRow
-          label="Dark Mode Default"
-          hint="Default theme applied to new user accounts"
-        >
-          <Toggle defaultChecked={false} />
-        </SettingRow>
-        <SettingRow
-          label="Show School Logo"
-          hint="Display school logo on public-facing pages"
-        >
-          <Toggle defaultChecked={true} />
-        </SettingRow>
-      </SettingsSection>
-
-      <SettingsSection
-        icon={<Bell className="w-5 h-5" />}
-        title="Notifications"
-        description="Control automated email and in-app alerts"
-      >
-        <SettingRow
-          label="New Student Signup"
-          hint="Notify admin when a new student registers"
-        >
-          <Toggle defaultChecked={true} />
-        </SettingRow>
-        <SettingRow
-          label="Teacher Invite Accepted"
-          hint="Alert when a teacher completes their account setup"
-        >
-          <Toggle defaultChecked={true} />
-        </SettingRow>
-        <SettingRow
-          label="Weekly Quiz Summary"
-          hint="Digest of quiz attempts and scores every Monday"
-        >
-          <Toggle defaultChecked={false} />
-        </SettingRow>
-        <SettingRow
-          label="Inactivity Alert"
-          hint="Flag students inactive for 7 or more days"
-        >
-          <Toggle defaultChecked={true} />
-        </SettingRow>
-      </SettingsSection>
-
-      <SettingsSection
-        icon={<Link2 className="w-5 h-5" />}
-        title="Integrations"
-        description="Connect external tools and platforms"
-      >
-        <SettingRow
-          label="Google Classroom"
-          hint="Sync class rosters automatically"
-        >
-          <span className="text-xs font-bold text-stone-400 dark:text-stone-500 bg-stone-100 dark:bg-stone-700 px-3 py-1.5 rounded-lg">
-            Coming Soon
-          </span>
-        </SettingRow>
-        <SettingRow
-          label="Microsoft Teams"
-          hint="Send lesson notifications via Teams channels"
-        >
-          <span className="text-xs font-bold text-stone-400 dark:text-stone-500 bg-stone-100 dark:bg-stone-700 px-3 py-1.5 rounded-lg">
-            Coming Soon
-          </span>
-        </SettingRow>
-        <SettingRow
-          label="LMS Export"
-          hint="Export grades to an external Learning Management System"
-        >
-          <span className="text-xs font-bold text-stone-400 dark:text-stone-500 bg-stone-100 dark:bg-stone-700 px-3 py-1.5 rounded-lg">
-            Coming Soon
-          </span>
-        </SettingRow>
-      </SettingsSection>
+    <div className="space-y-4">
+      <TabHead
+        title="Settings"
+        subtitle="Control what students can open across the whole course"
+      />
+      <UnlockSettingsPanel accent="primary" />
     </div>
   );
 }

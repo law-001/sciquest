@@ -233,6 +233,17 @@ create table if not exists public.quiz_settings (
   )
 );
 
+-- 3i. COURSE UNLOCK SETTINGS TABLE
+--     Course-wide "open all" switches from the portal Settings tabs. One row
+--     per scope; is_unlocked = true drops that scope's prerequisites for every
+--     student. A missing row means false. Publish / hide / schedule settings
+--     still apply. Added in migrations/20261205000000_course_unlock_settings.sql.
+create table if not exists public.course_unlock_settings (
+  scope        text primary key check (scope in ('lessons', 'quizzes', 'games')),
+  is_unlocked  boolean not null default false,
+  updated_at   timestamptz not null default now()
+);
+
 -- ============================================================
 -- 4. TRIGGER: auto-create the correct row on new auth user
 --    Reads role from user_metadata.role:
@@ -622,6 +633,22 @@ create policy "anyone_read_quiz_settings"
 
 create policy "staff_write_quiz_settings"
   on public.quiz_settings for all
+  to authenticated
+  using      (public.is_staff())
+  with check (public.is_staff());
+
+-- Course unlock settings: everyone signed in reads (students need them); any
+-- staff member writes. TIGHTEN BEFORE PRODUCTION: a teacher's switch changes
+-- access for every section, not only the ones they handle.
+alter table public.course_unlock_settings enable row level security;
+
+create policy "anyone_read_unlock_settings"
+  on public.course_unlock_settings for select
+  to authenticated
+  using (true);
+
+create policy "staff_write_unlock_settings"
+  on public.course_unlock_settings for all
   to authenticated
   using      (public.is_staff())
   with check (public.is_staff());

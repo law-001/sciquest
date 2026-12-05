@@ -59,6 +59,11 @@ import {
   subscribeToQuizAccess,
 } from "./lib/quizStudentAccess";
 import { lessonsPassedFromAttempts } from "./lib/lessonGating";
+import {
+  getCachedUnlockSettings,
+  fetchUnlockSettings,
+  subscribeToUnlockSettings,
+} from "./lib/unlockSettings";
 import { GAME_ACHIEVEMENTS, GAME_MEDALS, visibleAchievementCatalog } from "./lib/game-achievements";
 import { fetchAchievements, syncAchievements, awardAchievements } from "./lib/achievements-store";
 import { CURIOUS_EXPLORER_KEY, BLACKED_KEY, achievementLabel, achievementXp, totalAchievementXp } from "./lib/achievements";
@@ -201,6 +206,8 @@ function AppContent() {
   const [teacherPortalTab, setTeacherPortalTab] = useState("overview");
   const [publishState, setPublishState] = useState(() => getCachedPublishState());
   const [quizSettings, setQuizSettings] = useState(() => getCachedQuizSettings());
+  // Course-wide "open all" switches from the portal Settings tabs.
+  const [unlockSettings, setUnlockSettings] = useState(() => getCachedUnlockSettings());
   const [quizAccessGrants, setQuizAccessGrants] = useState([]);
   // Ticks each minute so a personal quiz grant's end time closes the quiz
   // without the student reloading.
@@ -460,6 +467,11 @@ function AppContent() {
         if (!cancelled) setQuizSettings(settings);
       })
       .catch((err) => console.error("Failed to load quiz settings:", err));
+    fetchUnlockSettings()
+      .then((settings) => {
+        if (!cancelled) setUnlockSettings(settings);
+      })
+      .catch((err) => console.error("Failed to load unlock settings:", err));
 
     const unsubPublish = subscribeToPublishState((next) => {
       if (!cancelled) setPublishState(next);
@@ -469,11 +481,15 @@ function AppContent() {
       // snapshot authoritative and avoids stale entries on rapid edits.
       fetchQuizSettings().then((m) => { if (!cancelled) setQuizSettings(m); }).catch(() => {});
     });
+    const unsubUnlock = subscribeToUnlockSettings((next) => {
+      if (!cancelled) setUnlockSettings(next);
+    });
 
     return () => {
       cancelled = true;
       unsubPublish();
       unsubQuiz();
+      unsubUnlock();
     };
   }, [user?.id]);
 
@@ -890,13 +906,16 @@ function AppContent() {
     }
 
     // Any game that flips from locked → unlocked because of this lesson gets
-    // a toast + bell entry that links back to the Games hub.
-    for (const game of getGamesNewlyUnlockedBy(lessonId, completedLessons)) {
-      pushNotification({
-        kind: "game-unlocked",
-        gameId: game.id,
-        gameTitle: game.title,
-      });
+    // a toast + bell entry that links back to the Games hub. With "Open all
+    // games" on, nothing was locked, so there is nothing to announce.
+    if (!unlockSettings.games) {
+      for (const game of getGamesNewlyUnlockedBy(lessonId, completedLessons)) {
+        pushNotification({
+          kind: "game-unlocked",
+          gameId: game.id,
+          gameTitle: game.title,
+        });
+      }
     }
 
     if (studentId && isStudent) {
@@ -1226,6 +1245,7 @@ function AppContent() {
             onLoginClick={() => setIsAuthModalOpen(true)}
             publishedWeekIds={publishedWeekIds}
             openWeekIds={openWeekIds}
+            allLessonsOpen={unlockSettings.lessons}
           />
         );
 
@@ -1242,11 +1262,13 @@ function AppContent() {
             onLessonComplete={handleLessonComplete}
             onInteractionComplete={handleInteractionComplete}
             // Students must finish the lesson's signature interactive before
-            // the lesson can complete. Staff previewing a lesson aren't held.
-            isInteractiveRequired={isStudent}
+            // the lesson can complete. Staff previewing a lesson aren't held,
+            // and "Open all quizzes" lifts the hold for everyone.
+            isInteractiveRequired={isStudent && !unlockSettings.quizzes}
             isInteractiveDone={interactionRows.some(
               (r) => r.lesson_id === activeLessonId && r.block_id === "signature",
             )}
+            lessonsOpen={unlockSettings.lessons}
             quizLocked={isQuizLocked(activeWeekId, activeLessonId)}
             personalQuizGrant={getPersonalQuizGrant(activeWeekId, activeLessonId)}
             quizWindow={activeQuizWindow}
@@ -1349,7 +1371,7 @@ function AppContent() {
             isLoggedIn={isLoggedIn}
             onLoginClick={() => setIsAuthModalOpen(true)}
             completedLessons={effectiveCompletedLessons}
-            bypassLocks={!isStudent}
+            bypassLocks={!isStudent || unlockSettings.games}
           />
         );
 

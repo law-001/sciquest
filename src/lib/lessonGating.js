@@ -17,6 +17,8 @@
 // value means "all published" (default before any teacher toggle).
 // `openIds` is resolvePublishIds(state, section, 'open'); null/empty means
 // "no week is open-for-all" (the default).
+// `allOpen` is the course-wide "Open all lessons" switch (lib/unlockSettings):
+// it opens every published week as if each were flagged open-for-all.
 
 import { isWeekPublished, isWeekOpen } from './publishedWeeks'
 
@@ -51,11 +53,11 @@ export function isWeekFullyCompleted(week, lessonsPassed) {
   return week.lessons.every((l) => lessonsPassed.includes(l.id))
 }
 
-export function isWeekUnlocked(week, weeksData, lessonsPassed, publishedIds, openIds) {
+export function isWeekUnlocked(week, weeksData, lessonsPassed, publishedIds, openIds, allOpen = false) {
   if (!week) return false
   if (UNLOCK_ALL) return true
   if (!isWeekPublished(week.id, publishedIds)) return false
-  if (isWeekOpen(week.id, openIds)) return true
+  if (allOpen || isWeekOpen(week.id, openIds)) return true
 
   const idx = weeksData.findIndex((w) => w.id === week.id)
   if (idx <= 0) return true
@@ -66,11 +68,11 @@ export function isWeekUnlocked(week, weeksData, lessonsPassed, publishedIds, ope
   return isWeekFullyCompleted(prev, lessonsPassed)
 }
 
-export function weekLockReason(week, weeksData, lessonsPassed, publishedIds, openIds) {
+export function weekLockReason(week, weeksData, lessonsPassed, publishedIds, openIds, allOpen = false) {
   if (!week) return null
   if (UNLOCK_ALL) return null
   if (!isWeekPublished(week.id, publishedIds)) return 'unpublished'
-  if (isWeekOpen(week.id, openIds)) return null
+  if (allOpen || isWeekOpen(week.id, openIds)) return null
   const idx = weeksData.findIndex((w) => w.id === week.id)
   if (idx <= 0) return null
   const prev = weeksData[idx - 1]
