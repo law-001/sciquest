@@ -1,15 +1,24 @@
 -- ============================================================
--- Seed: 72 demo students with random Week 1–3 progress
+-- Seed: 40 demo students with random Week 1–3 progress
 --
---   7 - Obedience  — 35 students, SQ-OB-001 … SQ-OB-035
---   7 - Optimistic — 37 students, SQ-OP-001 … SQ-OP-037
+--   7 - Obedience  — 20 students, logins sq-ob-001 … sq-ob-020
+--   7 - Optimistic — 20 students, logins sq-op-001 … sq-op-020
+--
+-- Student numbers follow the real format 0126000XXXX (e.g. 01260000075)
+-- with the last 4 digits random and unique. Re-running converts any
+-- demo student still on an old SQ-OB-001-style number; it never
+-- re-rolls one already in the 0126000XXXX format.
+--
+-- Real students are untouched: only @sciquest.demo accounts are ever
+-- created or deleted here. Re-running trims any demo account numbered
+-- above 020 (left over from older 35/37 versions of this seed).
 --
 -- NOT a migration. Run manually for dev/demo only — never against
 -- production. Same pattern as seed_test_user.sql:
 --   Supabase Dashboard -> SQL Editor -> paste -> Run
 --
--- Login: email = student number in lowercase @sciquest.demo
---   (e.g. sq-ob-001@sciquest.demo), password = 123456
+-- Login: sq-ob-001@sciquest.demo … sq-op-020@sciquest.demo, password = 123456
+--   (the email is the fixed handle; the student number is random)
 --
 -- Progress: each student completes the first N lessons (N random 0–7)
 -- of Weeks 1–3, in course order, and has one quiz attempt per completed
@@ -26,6 +35,11 @@
 insert into public.sections (name, created_by_role)
 values ('7 - Obedience', 'admin'), ('7 - Optimistic', 'admin')
 on conflict (name) do nothing;
+
+-- students / progress / attempts cascade from auth.users.
+delete from auth.users
+where email ~ '^sq-o[bp]-[0-9]{3}@sciquest\.demo$'
+  and substring(email from 7 for 3)::int > 20;
 
 do $$
 declare
@@ -54,12 +68,26 @@ declare
   done_at timestamptz;
 begin
   for sec in
-    select * from (values ('7 - Obedience', 'SQ-OB', 35), ('7 - Optimistic', 'SQ-OP', 37)) as t(name, prefix, total)
+    select * from (values ('7 - Obedience', 'SQ-OB', 20), ('7 - Optimistic', 'SQ-OP', 20)) as t(name, prefix, total)
   loop
     for i in 1..sec.total loop
-      sn := sec.prefix || '-' || lpad(i::text, 3, '0');
-      em := lower(sn) || '@sciquest.demo';
-      continue when exists (select 1 from auth.users where email = em);
+      em := lower(sec.prefix) || '-' || lpad(i::text, 3, '0') || '@sciquest.demo';
+
+      -- student_number is unique and real students share this range: re-roll on a hit.
+      loop
+        sn := '0126000' || lpad(floor(random() * 10000)::int::text, 4, '0');
+        exit when not exists (select 1 from public.students where student_number = sn);
+      end loop;
+
+      select id into uid from auth.users where email = em;
+      if found then
+        -- Older runs gave demo students SQ-OB-001-style numbers; move only those.
+        update public.students set student_number = sn
+        where id = uid and coalesce(student_number, '') !~ '^0126000[0-9]{4}$';
+        update auth.users set raw_user_meta_data = raw_user_meta_data || jsonb_build_object('student_number', sn)
+        where id = uid and coalesce(raw_user_meta_data->>'student_number', '') !~ '^0126000[0-9]{4}$';
+        continue;
+      end if;
 
       uid := gen_random_uuid();
       first_nm := first_names[1 + floor(random() * array_length(first_names, 1))::int];
@@ -115,3 +143,24 @@ begin
     end loop;
   end loop;
 end $$;
+
+-- "Joined" in the admin tables reads students.created_at. Each demo student
+-- copies the join time of a random real (non-demo) student so they blend in.
+-- Skips any demo student already on a real student's time, so a re-run
+-- doesn't reshuffle. `r.id <> s.id` keeps the subquery per-row (one random
+-- pick each) instead of one value for everybody.
+update public.students s
+set created_at = coalesce((
+  select r.created_at from public.students r
+  where r.id <> s.id and r.email !~ '@sciquest\.demo$'
+  order by random() limit 1
+), s.created_at)
+where s.email ~ '^sq-o[bp]-[0-9]{3}@sciquest\.demo$'
+  and s.created_at not in (
+    select created_at from public.students
+    where email !~ '@sciquest\.demo$' and created_at is not null
+  );
+
+update auth.users u set created_at = s.created_at
+from public.students s
+where s.id = u.id and s.email ~ '^sq-o[bp]-[0-9]{3}@sciquest\.demo$';

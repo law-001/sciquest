@@ -80,23 +80,37 @@ export async function fetchRecentUsers(limit = 5) {
     .map(({ row, role }) => toUserRow(row, role))
 }
 
+// classes = sections the teacher handles (teacher_sections);
+// students = students whose section is one of those.
 export async function fetchTeachers() {
-  const { data, error } = await supabase
-    .from('staff')
-    .select(STAFF_COLUMNS)
-    .eq('role', 'teacher')
-    .order('created_at', { ascending: false })
-  if (error) throw error
-  // classes / students have no backing tables yet — left as 0.
-  return (data ?? []).map((p) => ({
-    id: p.id,
-    name: fullName(p),
-    email: p.email ?? '—',
-    classes: 0,
-    students: 0,
-    status: 'Active',
-    joined: relativeTime(p.created_at),
-  }))
+  const [staffRes, sectionsRes, studentsRes] = await Promise.all([
+    supabase.from('staff').select(STAFF_COLUMNS).eq('role', 'teacher').order('created_at', { ascending: false }),
+    supabase.from('teacher_sections').select('teacher_id, section'),
+    supabase.from('students').select('section'),
+  ])
+  for (const result of [staffRes, sectionsRes, studentsRes]) {
+    if (result.error) throw result.error
+  }
+  const perSection = new Map()
+  for (const { section } of studentsRes.data ?? []) {
+    if (section) perSection.set(section, (perSection.get(section) ?? 0) + 1)
+  }
+  const sectionsByTeacher = new Map()
+  for (const { teacher_id: teacherId, section } of sectionsRes.data ?? []) {
+    sectionsByTeacher.set(teacherId, [...(sectionsByTeacher.get(teacherId) ?? []), section])
+  }
+  return (staffRes.data ?? []).map((p) => {
+    const sections = sectionsByTeacher.get(p.id) ?? []
+    return {
+      id: p.id,
+      name: fullName(p),
+      email: p.email ?? '—',
+      classes: sections.length,
+      students: sections.reduce((sum, s) => sum + (perSection.get(s) ?? 0), 0),
+      status: 'Active',
+      joined: relativeTime(p.created_at),
+    }
+  })
 }
 
 // Counts for the admin dashboard stat cards. `completedLessons` comes from

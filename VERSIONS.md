@@ -1105,3 +1105,27 @@ Staged changes: fix(security): scope student data reads to owner/staff, add sect
 - Long emails on the "Verify your email" and "Check your email" screens now wrap at the "@" instead of mid-word (`withEmailBreak`, `break-words` instead of `break-all`).
 - Section picker on signup keeps its name on one line with "…" (`truncate`) instead of wrapping out of its fixed 40px box.
 - Commit: Make auth popup headers grow with text; wrap long emails at @
+
+## VERSION_160
+- `supabase/seed_demo_students.sql`: 20 more demo students per section — `7 - Obedience` now SQ-OB-001…055 (was 035), `7 - Optimistic` now SQ-OP-001…057 (was 037). Same random Week 1–3 progress. Re-running only adds the new ones (existing emails skipped).
+- Commit: Seed 20 more demo students in each of Obedience and Optimistic
+
+## VERSION_161
+- `supabase/seed_demo_students.sql`: demo students cut to 20 per section (SQ-OB-001…020, SQ-OP-001…020) instead of 55/57. Running it now deletes any `@sciquest.demo` account numbered above 020 first; real students (non-demo emails) are never touched.
+- Commit: Limit demo-student seed to 20 per section and trim extras
+
+## VERSION_162
+- `supabase/seed_demo_students.sql`: demo student numbers now use the real format `0126000XXXX` (e.g. 01260000075) with random, collision-checked last 4 digits instead of `SQ-OB-001`. Logins stay `sq-ob-NNN@sciquest.demo` / `sq-op-NNN@sciquest.demo`. Re-running converts already-seeded demo students still on old numbers; real students untouched.
+- Commit: Use real 0126000XXXX student-number format for demo students
+
+## VERSION_163
+- Added `supabase/seed_teacher_account.sql` (manual seed, not a migration): teacher account `isbenigla@fatima.edu.ph` / `123456`, staff row (role `teacher`, I.S. Benigla), and My Sections links to `7 - Obedience` and `7 - Optimistic`. Idempotent; removal query in header.
+- Commit: Add teacher account seed for I.S. Benigla
+
+## VERSION_164
+- Admin Teachers table: Classes and Students columns were hardcoded to 0. `fetchTeachers` in `src/lib/users.js` now counts Classes = the teacher's `teacher_sections` rows and Students = students whose section is one of those.
+- Commit: Show real class and student counts in admin Teachers table
+
+## VERSION_165
+- `seed_demo_students.sql` and `seed_teacher_account.sql`: seeded demo students and the I.S. Benigla teacher account now copy the join time (`created_at` on `students`/`staff` and `auth.users`) of a random real student, so the admin tables match real accounts instead of showing "today". Re-runs don't reshuffle; real accounts untouched.
+- Commit: Give seeded demo accounts real students' join times
