@@ -1141,3 +1141,9 @@ Staged changes: fix(security): scope student data reads to owner/staff, add sect
 - Fixed Food Chain Survival: the "What I learned" post-level modal did nothing on Levels 1 and 2, but worked on Level 3. Cause: `showPostEdu` called an `unlocked()` helper that was never defined, so clicking the button threw `ReferenceError`. Level 3 slipped through because it has no next level, which short-circuited the reference.
   - `public/games/food-chain-survival/js/main.js`: added a local `unlocked(meta)` that delegates to the shared `LS.chainUnlock(meta, G.LEVELS, progress)` — level 1 is always open, each later level unlocks once the previous is cleared.
 - Commit: Fix Food Chain Survival "What I learned" modal failing on Levels 1 and 2
+
+## VERSION_168
+- Added a "Hot" ribbon to the Games hub that marks the game students are playing most right now, adjusts automatically from Supabase.
+  - New `src/lib/games/hotGame.js` — groups the last 30 days of `game_sessions` by `game_id` client-side (RLS already lets any authenticated user read sessions; no student_id leaves this module). Winner needs ≥ 5 sessions AND ≥ 3 distinct players, so a brand-new drop or a single enthusiast can't trivially win; ties break on more distinct players. At most one game is marked hot; if no game clears the bar, no badge shows.
+  - `src/pages/GamesHubPage.jsx`: added a `HotBadge` (flame icon, orange→red gradient pill, respects `prefers-reduced-motion`) in the top-right of the thumbnail, matching the existing category badge's top-left. `UnlockedCard` takes a new `isHot` prop; the hub fetches `fetchHotGameId` on mount and marks the matching card.
+- Commit: Add auto-updating "Hot" badge to the most-played game on the Games hub

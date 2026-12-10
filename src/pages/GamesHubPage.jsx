@@ -7,6 +7,7 @@ import {
   Activity,
   Cpu,
   FlaskConical,
+  Flame,
   Search,
   X,
   LogIn,
@@ -15,6 +16,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
 import { listGames, isGameUnlocked } from "../lib/games/registry";
+import { fetchHotGameId } from "../lib/games/hotGame";
 import { useGameProgress } from "../games/_shared/progress/useGameProgress";
 import { levelFromXp, xpToNextLevel } from "../lib/xp-config";
 import { levelIconSrc } from "../lib/level-icons";
@@ -58,6 +60,22 @@ function CategoryBadge({ category }) {
   return (
     <span className={`inline-flex items-center text-[11px] font-bold px-2.5 py-0.5 rounded-full ${cls}`}>
       {category}
+    </span>
+  );
+}
+
+// Flame-tagged ribbon that marks the game students are playing most in the
+// last 30 days. Picked by fetchHotGameId; only one card ever renders this.
+// motion-safe:animate-pulse keeps reduced-motion users from seeing it bob.
+function HotBadge() {
+  return (
+    <span
+      title="Most played by students in the last 30 days"
+      aria-label="Hot — most played in the last 30 days"
+      className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-linear-to-r from-orange-500 to-red-500 text-white shadow-md motion-safe:animate-pulse"
+    >
+      <Flame size={11} className="shrink-0" fill="currentColor" />
+      HOT
     </span>
   );
 }
@@ -129,7 +147,7 @@ const CARD_SHELL =
   "flex flex-col h-full rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 shadow-sm";
 const THUMB_WRAP = "aspect-video relative overflow-hidden shrink-0";
 
-function UnlockedCard({ game, userId, onPlay }) {
+function UnlockedCard({ game, userId, onPlay, isHot = false }) {
   const { progress } = useGameProgress(supabase, game.id, userId);
   const totalLevels = game.totalLevels ?? 3;
   const completedLevels = game.countCompletedLevels
@@ -147,6 +165,11 @@ function UnlockedCard({ game, userId, onPlay }) {
         {game.category && (
           <span className="absolute top-3 left-3">
             <CategoryBadge category={game.category} />
+          </span>
+        )}
+        {isHot && (
+          <span className="absolute top-3 right-3">
+            <HotBadge />
           </span>
         )}
       </div>
@@ -331,11 +354,23 @@ export function GamesHubPage({
   const [cardsRef, cardsTriggered] = useScrollTrigger(0.05);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [hotGameId, setHotGameId] = useState(null);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setMounted(true));
     return () => cancelAnimationFrame(id);
   }, []);
+
+  // One global pick per hub mount — refreshes each time the user comes back
+  // to the hub, which is plenty for a "what's popular right now" cue.
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    fetchHotGameId(supabase).then((id) => {
+      if (!cancelled) setHotGameId(id);
+    });
+    return () => { cancelled = true; };
+  }, [user?.id]);
 
   const level = levelFromXp(totalXp);
   const levelProgress = xpToNextLevel(totalXp);
@@ -582,6 +617,7 @@ export function GamesHubPage({
                       game={game}
                       userId={user?.id}
                       onPlay={() => handlePlay(game)}
+                      isHot={game.id === hotGameId}
                     />
                   )}
                 </div>
