@@ -34,6 +34,19 @@
   function saveProg(p) { try { localStorage.setItem(STORE, JSON.stringify(p)); } catch (e) {} }
   let progress = loadProg(); // {1:{cleared:true,stars:3}, ...}
 
+  // Inside the SciQuest iframe the parent is the source of truth and posts the
+  // user's saved progress from Supabase. Accept it, mirror it into localStorage
+  // (so a dropped iframe still has something to show), and re-render the level
+  // select if it's visible. Lets an admin wipe clear level unlocks that live
+  // only in this device's localStorage. No-op when the game runs standalone.
+  global.addEventListener('message', (ev) => {
+    const d = ev.data;
+    if (!d || d.type !== 'fcs:setProgress') return;
+    progress = (d.progress && typeof d.progress === 'object') ? d.progress : {};
+    saveProg(progress);
+    try { renderCards(); } catch (e) {}
+  });
+
   /* ---------------- tweaks ---------------- */
   function tweaks() { return global.__tweaks || { difficulty: 0, enemySpeed: 1, playerSpeed: 1, showCones: true }; }
 
@@ -368,6 +381,9 @@
       actions,
     });
   }
+  // Default chain-unlock: level 1 is always open; level N opens once level N-1
+  // is cleared. Shared with the level-select renderer so the two agree.
+  function unlocked(meta) { return LS.chainUnlock(meta, G.LEVELS, progress); }
   function showPostEdu(meta, nextMeta) {
     const nextUnlocked = nextMeta && unlocked(nextMeta);
     const actions = [];

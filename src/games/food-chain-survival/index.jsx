@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useGameProgress } from '../_shared/progress/useGameProgress';
+import { getProgress } from '../../lib/games/progress';
 import { supabase } from '../../lib/supabase';
 
 const GAME_ID = 'food-chain-survival';
@@ -19,6 +20,41 @@ export default function FoodChainSurvival({ user, profile, onExit, onProgressUpd
   useEffect(() => { onExitRef.current = onExit; }, [onExit]);
   const onProgressRef = useRef(onProgressUpdate);
   useEffect(() => { onProgressRef.current = onProgressUpdate; }, [onProgressUpdate]);
+
+  // The HTML game reads its level-select state from localStorage, so an admin
+  // wipe (which only clears Supabase rows) can't lock levels back down on its
+  // own. Hydrate the iframe from `game_progress` on every load — DB becomes the
+  // source of truth and wipes take effect the next time the game opens.
+  useEffect(() => {
+    if (!studentId) return;
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+
+    let cancelled = false;
+    async function hydrate() {
+      let rows = [];
+      try {
+        rows = await getProgress(supabase, { studentId, gameId: GAME_ID });
+      } catch {
+        return; // network blip: let the game keep its localStorage view
+      }
+      if (cancelled) return;
+      const progress = {};
+      for (const row of rows || []) {
+        if (!row.completed) continue;
+        const m = /^l(\d+)$/.exec(row.challenge_id || '');
+        if (!m) continue;
+        progress[Number(m[1])] = { cleared: true, stars: row.best_score ?? 1 };
+      }
+      iframe.contentWindow?.postMessage({ type: 'fcs:setProgress', progress }, '*');
+    }
+
+    const onLoad = () => hydrate();
+    iframe.addEventListener('load', onLoad);
+    // If the iframe is already loaded (fast navigation back), fire immediately.
+    if (iframe.contentDocument?.readyState === 'complete') hydrate();
+    return () => { cancelled = true; iframe.removeEventListener('load', onLoad); };
+  }, [studentId]);
 
   useEffect(() => {
     function handleMessage(event) {

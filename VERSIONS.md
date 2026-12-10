@@ -1129,3 +1129,15 @@ Staged changes: fix(security): scope student data reads to owner/staff, add sect
 ## VERSION_165
 - `seed_demo_students.sql` and `seed_teacher_account.sql`: seeded demo students and the I.S. Benigla teacher account now copy the join time (`created_at` on `students`/`staff` and `auth.users`) of a random real student, so the admin tables match real accounts instead of showing "today". Re-runs don't reshuffle; real accounts untouched.
 - Commit: Give seeded demo accounts real students' join times
+
+## VERSION_166
+- Fixed Food Chain Survival level select not resetting after an admin wipe. `admin-wipe-user-data` only clears Supabase rows, but the game reads unlock state from `localStorage['fcs_progress_v2']`.
+  - `public/games/food-chain-survival/js/main.js`: added a `fcs:setProgress` postMessage listener that overwrites in-memory `progress`, mirrors it to localStorage, and re-renders the level grid.
+  - `src/games/food-chain-survival/index.jsx`: on iframe load, fetches `game_progress` for this user via `getProgress`, maps rows to `{levelNum: {cleared, stars}}`, and posts `fcs:setProgress`. Supabase becomes the source of truth.
+  - `src/lib/users.js`: `wipeUserData` now also clears `fcs_progress_v2` and `qr_progress_v1` from localStorage when the admin wipes their own account, so a same-browser standalone test reflects the reset.
+- Commit: Hydrate Food Chain Survival level unlocks from Supabase so admin wipe actually resets them
+
+## VERSION_167
+- Fixed Food Chain Survival: the "What I learned" post-level modal did nothing on Levels 1 and 2, but worked on Level 3. Cause: `showPostEdu` called an `unlocked()` helper that was never defined, so clicking the button threw `ReferenceError`. Level 3 slipped through because it has no next level, which short-circuited the reference.
+  - `public/games/food-chain-survival/js/main.js`: added a local `unlocked(meta)` that delegates to the shared `LS.chainUnlock(meta, G.LEVELS, progress)` — level 1 is always open, each later level unlocks once the previous is cleared.
+- Commit: Fix Food Chain Survival "What I learned" modal failing on Levels 1 and 2

@@ -235,5 +235,22 @@ export async function wipeUserData(userId) {
     throw new Error(message)
   }
   if (data?.error) throw new Error(data.error)
+
+  // Standalone HTML games (food-chain-survival, quake-ready) keep their level
+  // unlocks in localStorage, which the Edge Function can't reach. When an admin
+  // wipes their OWN account from this browser, clear those keys too so a
+  // same-device test reflects the reset. For cross-device wipes, the iframe
+  // wrapper re-hydrates from Supabase on next game open and ignores stale
+  // localStorage.
+  try {
+    const { data: me } = await supabase.auth.getUser()
+    if (me?.user?.id === userId) {
+      localStorage.removeItem('fcs_progress_v2')
+      localStorage.removeItem('qr_progress_v1')
+    }
+  } catch {
+    // auth lookup or storage access failed — not fatal for the wipe itself
+  }
+
   return data
 }
