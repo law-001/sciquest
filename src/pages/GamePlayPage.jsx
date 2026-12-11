@@ -1,6 +1,8 @@
 /* eslint-disable react-hooks/static-components */
 import React, { Suspense, useEffect, useState } from 'react';
 import { getGame, getGameComponent } from '../lib/games/registry';
+import { startSession, endSession } from '../lib/games/progress';
+import { supabase } from '../lib/supabase';
 import { GameAuthGate } from '../components/games/GameAuthGate';
 import { GameLoadingScreen } from '../components/games/GameLoadingScreen';
 import { PortraitOnlyPrompt } from '../components/games/PortraitOnlyPrompt';
@@ -95,6 +97,32 @@ export function GamePlayPage({ activeGameId, user, profile, onNavigate, onProgre
       bs.width = prev.bodyWidth;
     };
   }, []);
+
+  // One game_sessions row per visit = one "play" toward the Games hub's top-3
+  // badge. Students only: the table's student_id must be a `students`
+  // row, which staff aren't. The 0ms timer lets StrictMode's dev-only
+  // mount → unmount → mount cancel the first start, so a visit counts once.
+  useEffect(() => {
+    if (profile?.role !== 'student' || !user?.id || !getGame(activeGameId)?.loader) return;
+    let isActive = true;
+    let session = null;
+    const timer = setTimeout(() => {
+      const startedAt = new Date().toISOString();
+      startSession(supabase, { studentId: user.id, gameId: activeGameId })
+        .then((sessionId) => {
+          session = { sessionId, startedAt };
+          // The student left before the insert came back.
+          if (!isActive) endSession(supabase, session).catch(() => {});
+        })
+        // A failed play log must never interrupt the game itself.
+        .catch(() => {});
+    }, 0);
+    return () => {
+      isActive = false;
+      clearTimeout(timer);
+      if (session) endSession(supabase, session).catch(() => {});
+    };
+  }, [activeGameId, user?.id, profile?.role]);
 
   const game = getGame(activeGameId);
   const GameComponent = getGameComponent(activeGameId);

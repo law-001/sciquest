@@ -150,6 +150,9 @@ export function LessonTemplate({
   // clock currently sits in it: "none" | "before" | "open" | "after".
   quizWindow = null,
   quizWindowState = "none",
+  // Holds the floating mobile interactive button until auth settles, so it
+  // appears together with App's notification bell rather than before it.
+  isAuthReady = true,
 }) {
   const [activeSection, setActiveSection] = useState(0);
   const [prevLessonId, setPrevLessonId] = useState(lesson?.id);
@@ -736,21 +739,23 @@ export function LessonTemplate({
         </div>
       </div>
 
-      {/* Phones and tablets have no sidebar, so the CTA floats instead,
-          stacked above the Top button (bottom-6 + its 44px + 16px gap). */}
-      {hasSignature && (
+      {/* Phones and tablets have no sidebar, so the CTA floats as a round
+          button stacked above the notification bell (bell is bottom-6 + 56px
+          tall, plus a 12px gap = 92px). */}
+      {hasSignature && isAuthReady && (
         <button
           type="button"
           onClick={openInteractive}
           aria-haspopup="dialog"
-          className="fixed bottom-[84px] right-6 z-30 flex min-h-11 items-center gap-2 rounded-xl bg-[linear-gradient(135deg,var(--sq-orange)_0%,var(--sq-orange-deep)_100%)] px-4 py-2.5 text-sm font-black text-white shadow-[0_4px_18px_rgba(240,138,75,0.45)] transition-[filter] hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 lg:hidden"
+          aria-label={isInteractiveDone ? "Interactive done — open it again" : "Try the interactive"}
+          title={isInteractiveDone ? "Interactive Done" : "Try the Interactive"}
+          className="fixed bottom-[92px] left-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--sq-orange)_0%,var(--sq-orange-deep)_100%)] text-white shadow-[0_4px_18px_rgba(240,138,75,0.45)] transition-[filter] hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 active:scale-95 lg:hidden"
         >
           {isInteractiveDone ? (
-            <CheckCircle2 className="h-4 w-4" />
+            <CheckCircle2 className="h-6 w-6" />
           ) : (
-            <Sparkles className="h-4 w-4" />
+            <Sparkles className="h-6 w-6" />
           )}
-          {isInteractiveDone ? "Interactive Done" : "Try the Interactive"}
         </button>
       )}
 

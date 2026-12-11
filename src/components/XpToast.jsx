@@ -36,8 +36,6 @@ function ToastItem({ notification, onDismiss, onNavigate }) {
   const isQuizGraded = notification.kind === "quiz-graded";
   const isHidden = isAchievement && notification.hidden;
   const isXpEarned = !isLevelUp && !isAchievement && !isQuizGraded && !isGameUnlocked;
-  // Icon-only on phones so the toast doesn't cover the page.
-  const isCompactOnMobile = isAchievement || isXpEarned;
 
   const handleClick = () => {
     if (!isGameUnlocked) return;
@@ -75,11 +73,11 @@ function ToastItem({ notification, onDismiss, onNavigate }) {
             ? `Open the Games hub — ${notification.gameTitle ?? "new game"} unlocked`
             : undefined
         }
-        className={`flex items-center gap-3 backdrop-blur-xl rounded-2xl shadow-2xl max-w-sm border ${bgClass} ${borderClass} ${
-          isCompactOnMobile ? "p-2 sm:px-4 sm:py-3" : "px-4 py-3"
-        } ${
+        // Every kind is the same fixed size: a 64px circle on phones, a
+        // 384×64 pill from the sm breakpoint (640px) up.
+        className={`flex h-16 w-16 items-center justify-center rounded-full border shadow-2xl backdrop-blur-xl sm:w-96 sm:justify-start sm:gap-3 sm:pl-2.5 sm:pr-5 ${bgClass} ${borderClass} ${
           isGameUnlocked
-            ? "text-left w-full cursor-pointer hover:brightness-95 hover:-translate-y-0.5 active:translate-y-0 transition-[filter,transform] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            ? "text-left cursor-pointer hover:brightness-95 hover:-translate-y-0.5 active:translate-y-0 transition-[filter,transform] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             : ""
         }`}
       >
@@ -124,9 +122,10 @@ function ToastItem({ notification, onDismiss, onNavigate }) {
           />
         </div>
 
-        {/* Achievement + XP toasts are icon-only on phones; the text stays for
-            screen readers and reappears from the sm breakpoint up. */}
-        <div className={isCompactOnMobile ? "min-w-0 sr-only sm:not-sr-only" : "min-w-0"}>
+        {/* Icon-only on phones; the text stays for screen readers and
+            reappears from the sm breakpoint up. Each line truncates so long
+            labels can't stretch the pill — the full text is in the bell panel. */}
+        <div className="sr-only min-w-0 sm:not-sr-only sm:flex-1 [&>p]:truncate">
           {isLevelUp && (
             <>
               <p className="text-[10px] font-bold tracking-widest uppercase text-secondary-500 dark:text-secondary-300 flex items-center gap-1">
@@ -208,7 +207,7 @@ function ToastItem({ notification, onDismiss, onNavigate }) {
           )}
         </div>
         {isGameUnlocked && (
-          <ChevronRight className="w-4 h-4 text-primary-500 dark:text-primary-300 shrink-0" />
+          <ChevronRight className="hidden w-4 h-4 text-primary-500 dark:text-primary-300 shrink-0 sm:block" />
         )}
       </ShellTag>
     </div>

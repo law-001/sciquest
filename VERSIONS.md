@@ -1147,3 +1147,78 @@ Staged changes: fix(security): scope student data reads to owner/staff, add sect
   - New `src/lib/games/hotGame.js` — groups the last 30 days of `game_sessions` by `game_id` client-side (RLS already lets any authenticated user read sessions; no student_id leaves this module). Winner needs ≥ 5 sessions AND ≥ 3 distinct players, so a brand-new drop or a single enthusiast can't trivially win; ties break on more distinct players. At most one game is marked hot; if no game clears the bar, no badge shows.
   - `src/pages/GamesHubPage.jsx`: added a `HotBadge` (flame icon, orange→red gradient pill, respects `prefers-reduced-motion`) in the top-right of the thumbnail, matching the existing category badge's top-left. `UnlockedCard` takes a new `isHot` prop; the hub fetches `fetchHotGameId` on mount and marks the matching card.
 - Commit: Add auto-updating "Hot" badge to the most-played game on the Games hub
+
+## VERSION_169
+- Mobile lesson page: the floating "Try the Interactive" button is now a 56px round icon button (sparkles, or a check once done) instead of a wide text pill, and sits on the left directly above the notification bell instead of on the right.
+  - `src/components/LessonTemplate.jsx`: `bottom-[92px] left-6 h-14 w-14 rounded-full`, icon-only with an `aria-label`/`title`; still hidden at `lg` and up, where the sidebar button shows.
+- Commit: Make mobile interactive button a round icon stacked above the notification bell
+
+## VERSION_170
+- Synced the mobile lesson page's floating buttons: after a refresh, the round interactive button no longer appears before the notification bell; both now show up in the same frame once auth finishes loading.
+  - `src/App.jsx`: new `isAuthReady = !loading`; the `NotificationBubble` render is gated on it and it's passed to `LessonContentPage`.
+  - `src/pages/LessonContentPage.jsx` → `src/components/LessonTemplate.jsx`: new `isAuthReady` prop (defaults `true`, so the lesson editor preview is unchanged) gates the floating interactive button.
+- Commit: Show the mobile interactive button and notification bell together after auth loads
+
+## VERSION_171
+- Pop-up toasts (XP, achievement, level-up, quiz graded, game unlocked) are now all one size: a 64px icon-only circle on phones, and a fixed 384×64 rounded pill from 640px up. Previously each kind sized to its text, and only XP/achievement toasts went icon-only on phones.
+  - `src/components/XpToast.jsx`: shell is `h-16 w-16 rounded-full` → `sm:w-96` pill; text column is `sr-only` on phones (still read by screen readers), and each text line truncates with an ellipsis on desktop so long labels can't stretch the pill; the game-unlock chevron hides on phones. Removed the now-unused `isCompactOnMobile`.
+- Commit: Make all pop-up toasts one size: circle on phones, fixed pill on desktop
+
+## VERSION_172
+- Games hub: new "Most played" row (top 3 games) between Live Quest and All games, answering the panel's defense suggestion. Each entry shows rank (1/2/3 with gold/silver/bronze + number), thumbnail, title, plays and players; tapping an unlocked one opens the game. Loading skeleton, empty state ("No plays yet…") and an error state with Try again.
+  - `src/components/games/MostPlayedGames.jsx` (row, loads its own data) + `src/components/games/MostPlayedItem.jsx` (one ranked entry; locked games render as text with their unlock hint, not a dead button).
+  - `src/pages/GamesHubPage.jsx`: renders the row; new `getLockReason` shared by the grid and the row so both agree on what's locked; All games section spacing `mt-5` → `mt-8`.
+- Admin Settings tab: new "Games hub · Most played" panel with 3 switches — Rank by different players (default off = total plays), Only count the last 30 days (default off = all time), Show locked games (default on = shown with a lock + unlock hint). `src/components/portal/GamesHubSettingsPanel.jsx`, exported from `components/portal/index.js`, added to `AdminDashboardPage.jsx` SettingsTab.
+- Data: `src/lib/games/most-played.js` (`fetchGamePlayStats` via RPC, pure `rankMostPlayed`) and `src/lib/games/hub-settings.js` (read/upsert the switches, camelCase ↔ snake_case).
+- Plays are now actually recorded: `src/pages/GamePlayPage.jsx` starts a `game_sessions` row when a student opens a game and ends it on exit (nothing called `startSession` before, so the table was empty and the HOT badge could never appear). StrictMode-safe; staff aren't logged.
+- Migrations: `20261211000000_games_hub_most_played.sql` (`games_hub_settings` one-row table, RLS: signed-in read / admin-only write; `game_play_stats()` SECURITY DEFINER aggregate returning per-game counts only) and `20261211000100_game_sessions_game_idx.sql` (index on `game_sessions (game_id, started_at)`). `supabase/schema.sql` updated.
+- Commit: Add top-3 Most played row to Games hub with admin ranking switches and play tracking
+
+## VERSION_173
+- Added `supabase/seed_demo_game_plays.sql`: demo plays for the Games hub Most played row — #1 food-chain-survival (16 players, 38 plays), #2 matter-state-sandbox (15, 31), #3 quake-ready (15, 24); 46 players total. Built on the 40 demo students from `seed_demo_students.sql` (raises a clear error if they're missing; six demo students play two games). Fixed per-player play counts so totals are exact; times random within the last 27 days so the order holds under all three admin switches. Idempotent (re-run replaces only demo students' plays of these games), with a one-line removal query in the header. Manual dev/demo seed, not a migration.
+- Commit: Add demo game-play seed for the Most played row (Food Chain, Matter Sandbox, Quake Ready)
+
+## VERSION_174
+- Halved the Most played demo data in `supabase/seed_demo_game_plays.sql`: #1 food-chain-survival 8 players / 19 plays, #2 matter-state-sandbox 8 / 16, #3 quake-ready 7 / 12 (23 players, all different demo students — no more overlap). Only needs 23 demo students now. Re-running replaces the previous 46-player data.
+- Most played row hover animation (`src/components/games/MostPlayedItem.jsx`): card lifts 4px with a bigger shadow and orange border, thumbnail zooms to 110%, Play button grows to 110% with its icon nudging right; keyboard focus lifts the card too. All motion is `motion-safe:` (reduced-motion users get only the color/shadow change), and transitions name Tailwind v4's separate `translate`/`scale` properties so they animate instead of snapping. Locked entries stay still.
+- Commit: Halve Most played demo data and add hover animation to the top-3 games
+
+## VERSION_175
+- Games hub: replaced the "Most played" widget row with a **"Class Fave"** badge on the top-right of each top-3 game card in the All games grid. Same ranking as before (play counts + admin switches). The rank number is never shown; the orange→red gradient shifts with rank instead (#1 `from-orange-600 via-red-600 to-rose-700`, #2 `from-orange-500 via-orange-600 to-red-600`, #3 `from-amber-500 via-orange-500 to-orange-600`). White ring + dark drop shadow keep it visible on light and dark thumbnails; text shadow keeps the white label legible. Locked top games (when the admin allows) wear it outside the grayscale so it stays in color. Screen readers hear "Class Fave: one of the 3 most played games of all time / in the last 30 days".
+  - `src/pages/GamesHubPage.jsx`: `FaveBadge` replaces `HotBadge`; hub loads settings + play stats itself and computes `faveRanks`; `UnlockedCard`/`LockedCard` take `faveRank`; All games spacing back to `mt-5`.
+  - Removed the single 30-day HOT badge (`src/lib/games/hotGame.js` deleted) so two badges don't fight for the same corner; also drops the client's raw `game_sessions` read.
+  - Removed `src/components/games/MostPlayedGames.jsx` and `MostPlayedItem.jsx`.
+  - `src/lib/games/most-played.js`: new `TOP_GAME_BADGE_LABEL = 'Class Fave'` (one place to rename the badge).
+  - Admin panel copy now talks about the badge: title "Games hub · Class Fave badges", third switch renamed "Let locked games get the badge".
+- Commit: Replace Most played row with rank-tinted "Class Fave" badges on the top-3 game cards
+
+## VERSION_176
+- Games hub sort control: the "All games" label is now a two-option control — **Favorites** (default: the top 3 most played games first, then the rest in course order) and **By week** (games grouped under "Unlocks after Week N, Lesson M" headings with the week title, plus "Open from the start" for Quake Ready). Search still filters within either view. Headings and cards share one grid so switching only reorders cards (no remount / refetch). The grid's entrance waits up to 1.5s for play counts so favorites don't jump to the top after the cards appear.
+- Badge renamed "Class Fave" → **"Favorite"** with a heart icon; dropped the per-rank gradients and white ring. It now uses the lesson sidebar's orange CTA gradient + glow via a new shared `.cta-gradient` class in `src/index.css` (custom utilities layer, built from `--sq-orange` / `--sq-orange-deep`). The active sort button uses it too.
+  - `src/pages/GamesHubPage.jsx`: `FavoriteBadge`, `SORT_OPTIONS`, week lookup from `weeksWithHidden` (hidden lessons still unlock games), `gridItems` with headings; cards take `isFavorite`.
+  - `src/lib/games/most-played.js`: `TOP_GAME_BADGE_LABEL = 'Favorite'`; admin panel title now "Games hub · Favorites".
+- Commit: Add Favorites / By week sort to the Games hub and restyle the Favorite badge with the shared CTA gradient
+
+## VERSION_177
+- Games hub "By week" view no longer adds full-width heading rows; it's the same 3-column grid, just reordered by the week (then lesson) that unlocks each game — Quake Ready (open from the start) first, Food Chain Survival (Week 19) last. Removed the heading rendering, `unlockGroupTitle` and the week-title lookup from `src/pages/GamesHubPage.jsx`.
+- Commit: Make Games hub "By week" a plain reorder of the 3-column grid
+
+## VERSION_178
+- Smoother Games hub hovers: the card lift was snapping because Tailwind v4's `-translate-y-*` sets the `translate` property while the card only transitioned `transform`. Cards now transition `translate`, shadow and border over 500ms; thumbnail zoom 700ms; title color, Play button and its arrow 300ms — all on a new `ease-smooth` curve (ease-out-quint, `--ease-smooth` token in `src/index.css` `@theme`). Lifts/zooms are `motion-safe:`.
+- Filter change animation: switching Favorites ↔ By week now glides every card from its old spot to its new one (FLIP with the Web Animations API, transform only, 550ms, interruptible mid-glide, skipped under reduced motion) — new `src/hooks/useFlipReorder.js`. The sort control's orange pill now slides between the two options instead of jumping (equal-width `inline-grid`, transform-only).
+- Commit: Smooth Games hub hover animations and animate cards and pill when changing filters
+
+## VERSION_179
+- Lessons page week cards get the Games hub animations: smooth hover (lift, shadow and orange border over 500ms on `ease-smooth`, icon tile zooms to 110% over 700ms, Start/Continue chevron nudges right; motion-safe), and switching the quarter filter (All Topics / 1st / 2nd Quarter, desktop and mobile pills) now glides cards that stay to their new spots and fades up the ones that appear. Locked weeks stay still. Lesson cards now have a real shadow (`shadow-sm` → `hover:shadow-xl`): the old `shadow-card` / `shadow-card-hover` classes aren't defined anywhere, so they rendered nothing. `src/pages/LessonsPage.jsx`.
+- `src/hooks/useFlipReorder.js`: also fades up elements that are new, or that were off screen before (where a long glide only reads as a streak), staggered 50ms each up to 300ms.
+- Games hub Favorite badge is now teal instead of orange (orange was overused): new shared `.teal-gradient` in `src/index.css` from `--sq-teal` / `--sq-teal-deep`, the teal counterpart of `.cta-gradient`. Label text shadow slightly stronger (`text-shadow-black/40`).
+- Commit: Animate Lessons page cards like the Games hub and make the Favorite badge teal
+
+## VERSION_180
+- Games hub Favorite badge is now a pastel pink gradient (Tailwind `pink-200` → `rose-300`, soft rose glow) with dark `rose-900` text and a `rose-600` heart, since white text isn't readable on a pastel. New `.pastel-pink-gradient` in `src/index.css` replaces the short-lived `.teal-gradient`; badge in `src/pages/GamesHubPage.jsx`.
+- Commit: Make the Favorite badge a pastel pink gradient
+
+## VERSION_181
+- Fixed: Games hub cards didn't animate in after a page refresh. The favorites sort lands in the same render as the reveal, so React moves the card DOM nodes, and a moved node drops its CSS transition. The entrance now runs on the Web Animations API in a layout effect after the final order is set (same 40px fade-up, 700ms, 80ms stagger; skipped under reduced motion) in `src/pages/GamesHubPage.jsx`.
+- The grid now waits for the profile, the student's lesson progress and the play counts (capped at `GRID_WAIT_MS` = 2000ms) before showing, so locks and order don't change mid-entrance; play data that arrives after the cards are shown is dropped instead of reshuffling them. New `isProgressReady` prop, fed by a `progressLoadedFor` state in `src/App.jsx`.
+- Commit: Fix Games hub card entrance animation not playing after a refresh

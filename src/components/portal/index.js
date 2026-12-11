@@ -10,3 +10,4 @@ export { groupByQuarter, QUARTERS } from "./quarters";
 export { BarList } from "./BarList";
 export { SELECT } from "./fields";
 export { UnlockSettingsPanel } from "./UnlockSettingsPanel";
+export { GamesHubSettingsPanel } from "./GamesHubSettingsPanel";

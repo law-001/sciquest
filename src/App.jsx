@@ -187,6 +187,9 @@ function AppContent() {
   const [activeWeekId, setActiveWeekId] = useState(() => readNav(NAV_WEEK_KEY));
   const [activeLessonId, setActiveLessonId] = useState(() => readNav(NAV_LESSON_KEY));
   const [completedLessons, setCompletedLessons] = useState([]);
+  // Whose progress the state below holds. The games hub waits for it to match
+  // the signed-in student before showing cards, so locks don't flip mid-entrance.
+  const [progressLoadedFor, setProgressLoadedFor] = useState(null);
   const [activeGameId, setActiveGameId] = useState(() => readNav(NAV_GAME_KEY));
   const [completedGames, setCompletedGames] = useState([]);
   const [completedRows, setCompletedRows] = useState([]);
@@ -251,6 +254,10 @@ function AppContent() {
 
   const isLoggedIn = !!user;
   const isStudent = profile?.role === "student";
+  // The floating bell and the lesson's floating interactive button both wait
+  // on this, so after a refresh they appear in the same frame instead of the
+  // interactive button popping in before the profile (and the bell) loads.
+  const isAuthReady = !loading;
 
   // A student gets their own section's publish state; everyone else (visitors,
   // staff) gets the global default.
@@ -337,6 +344,7 @@ function AppContent() {
         setQuizAttempts(attempts);
         setCompletedGames(games);
         setInteractionRows(interactions);
+        setProgressLoadedFor(user.id);
         // Anything completed is also "reached" — keeps the lesson tab nav consistent.
         setReachedLessons((prev) => Array.from(new Set([...prev, ...done])));
 
@@ -1273,6 +1281,7 @@ function AppContent() {
             personalQuizGrant={getPersonalQuizGrant(activeWeekId, activeLessonId)}
             quizWindow={activeQuizWindow}
             quizWindowState={activeQuizWindowState}
+            isAuthReady={isAuthReady}
             onLessonSelect={(lessonId) => {
               setActiveLessonId(lessonId);
               window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1372,6 +1381,7 @@ function AppContent() {
             onLoginClick={() => setIsAuthModalOpen(true)}
             completedLessons={effectiveCompletedLessons}
             bypassLocks={!isStudent || unlockSettings.games}
+            isProgressReady={isAuthReady && (!isStudent || progressLoadedFor === user?.id)}
           />
         );
 
@@ -1462,7 +1472,7 @@ function AppContent() {
         onDismiss={dismissNotification}
         onNavigate={handleNavigate}
       />
-      {isLoggedIn && isStudent && !isPortalView && (
+      {isAuthReady && isLoggedIn && isStudent && !isPortalView && (
         <NotificationBubble
           notifications={notifHistory}
           unseenCount={unseenCount}

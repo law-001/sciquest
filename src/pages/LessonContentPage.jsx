@@ -20,6 +20,7 @@ export function LessonContentPage({
   personalQuizGrant = null,
   quizWindow = null,
   quizWindowState = "none",
+  isAuthReady = true,
 }) {
   const { weeks } = useLessonsData();
   const week =
@@ -48,6 +49,7 @@ export function LessonContentPage({
       personalQuizGrant={personalQuizGrant}
       quizWindow={quizWindow}
       quizWindowState={quizWindowState}
+      isAuthReady={isAuthReady}
     />
   );
 }

@@ -244,6 +244,23 @@ create table if not exists public.course_unlock_settings (
   updated_at   timestamptz not null default now()
 );
 
+-- 3j. GAMES HUB SETTINGS TABLE
+--     Admin switches for the Games hub "Most played" row, as one row (id is
+--     always true). A missing row means all defaults; the first admin save
+--     upserts it. Added in migrations/20261211000000_games_hub_most_played.sql.
+--
+--     rank_by_players     false = rank by total plays; true = by distinct players
+--     recent_window_only  false = all time; true = last 30 days only
+--     show_locked_games   true = a top game the student hasn't unlocked shows
+--                         locked; false = skipped, the next game fills in
+create table if not exists public.games_hub_settings (
+  id                  boolean primary key default true check (id),
+  rank_by_players     boolean not null default false,
+  recent_window_only  boolean not null default false,
+  show_locked_games   boolean not null default true,
+  updated_at          timestamptz not null default now()
+);
+
 -- ============================================================
 -- 4. TRIGGER: auto-create the correct row on new auth user
 --    Reads role from user_metadata.role:
@@ -653,6 +670,21 @@ create policy "staff_write_unlock_settings"
   using      (public.is_staff())
   with check (public.is_staff());
 
+-- Games hub settings: everyone signed in reads (the hub needs them); only
+-- admins write.
+alter table public.games_hub_settings enable row level security;
+
+create policy "anyone_read_games_hub_settings"
+  on public.games_hub_settings for select
+  to authenticated
+  using (true);
+
+create policy "admin_write_games_hub_settings"
+  on public.games_hub_settings for all
+  to authenticated
+  using      (public.is_staff_admin())
+  with check (public.is_staff_admin());
+
 -- Sections (migrations/20260911010000_sections_table.sql): signup lists them
 -- before an account exists, so anon can read; staff create; admins delete.
 create table if not exists public.sections (
@@ -751,6 +783,43 @@ $$;
 
 revoke execute on function public.leaderboard_entries(timestamptz) from public, anon;
 grant execute on function public.leaderboard_entries(timestamptz) to authenticated;
+
+-- Games hub "Most played" counts: plays and distinct players per game, all
+-- time and last 30 days. Counts only, so no student id leaves the database.
+-- game_sessions itself (and its game_sessions_game_id_started_at_idx index)
+-- comes from migrations/20260515000000_games_platform.sql and
+-- 20261211000100_game_sessions_game_idx.sql. The 30-day interval must match
+-- RECENT_WINDOW_DAYS in src/lib/games/most-played.js.
+-- Added in migrations/20261211000000_games_hub_most_played.sql.
+create or replace function public.game_play_stats()
+returns table (
+  game_id         text,
+  plays           bigint,
+  players         bigint,
+  recent_plays    bigint,
+  recent_players  bigint
+)
+language plpgsql
+stable
+security definer set search_path = public
+as $$
+#variable_conflict use_column
+begin
+  return query
+  select
+    gs.game_id,
+    count(*),
+    count(distinct gs.student_id),
+    count(*) filter (where gs.started_at >= now() - interval '30 days'),
+    count(distinct gs.student_id) filter (where gs.started_at >= now() - interval '30 days')
+  from public.game_sessions gs
+  where gs.student_id is not null
+  group by gs.game_id;
+end;
+$$;
+
+revoke execute on function public.game_play_stats() from public, anon;
+grant execute on function public.game_play_stats() to authenticated;
 
 -- Teacher portal roster "remove": only for students in a section the caller
 -- handles (students' own-row update policy can't allow it).

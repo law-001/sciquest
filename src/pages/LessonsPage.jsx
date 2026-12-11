@@ -38,6 +38,7 @@ import Card from "../components/Card";
 import Button from "../components/Button";
 import ProgressBar from "../components/ProgressBar";
 import Badge from "../components/Badge";
+import { useFlipReorder } from "../hooks/useFlipReorder";
 import { useLessonsData } from "../context/LessonsDataContext";
 import { cn } from "../lib/utils";
 import {
@@ -140,6 +141,16 @@ export function LessonsPage({
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // Week cards glide (or fade up) into place when the quarter filter changes.
+  const { register: registerCard, capture: captureCardPositions } =
+    useFlipReorder(activeCategory);
+
+  const handleCategoryChange = (category) => {
+    if (category === activeCategory) return;
+    // Measure where every card is now, before React moves them.
+    captureCardPositions();
+    setActiveCategory(category);
+  };
 
   const filteredWeeks = useMemo(() => {
     if (activeCategory === "All Topics") return weeks;
@@ -338,7 +349,7 @@ export function LessonsPage({
                     key={cat}
                     onClick={() => {
                       if (isComingSoon) return;
-                      setActiveCategory(cat);
+                      handleCategoryChange(cat);
                       setFiltersOpen(false);
                     }}
                     disabled={isComingSoon}
@@ -372,7 +383,7 @@ export function LessonsPage({
                 return (
                   <button
                     key={cat}
-                    onClick={() => !isComingSoon && setActiveCategory(cat)}
+                    onClick={() => !isComingSoon && handleCategoryChange(cat)}
                     disabled={isComingSoon}
                     className={cn(
                       "relative px-6 py-2.5 my-1 rounded-full font-bold whitespace-nowrap transition-all",
@@ -474,6 +485,7 @@ export function LessonsPage({
             return (
               <div
                 key={week.id}
+                ref={registerCard(week.id)}
                 className={`transition-all duration-700 ease-out ${
                   cardsTriggered
                     ? "opacity-100 translate-y-0"
@@ -481,12 +493,15 @@ export function LessonsPage({
                 }`}
                 style={{ transitionDelay: `${index * 80}ms` }}
               >
+                {/* Same hover as the Games hub cards: lift, shadow and border
+                    ease in on the smooth curve. shadow-sm/xl rather than the
+                    shadow-card tokens, which aren't defined anywhere. */}
                 <Card
                   className={cn(
-                    "flex flex-col h-full transition-all duration-300",
+                    "flex flex-col h-full",
                     effectiveIsLocked
                       ? "opacity-75 grayscale-[0.5]"
-                      : "hover:-translate-y-1 hover:shadow-card-hover",
+                      : "group shadow-sm transition-[translate,box-shadow,border-color] duration-500 ease-smooth hover:shadow-xl hover:border-orange-300 motion-safe:hover:-translate-y-1 dark:hover:border-orange-500/50",
                   )}
                 >
                   <div className="p-6 flex-1 flex flex-col">
@@ -494,7 +509,7 @@ export function LessonsPage({
                     <div className="flex justify-between items-start mb-4">
                       <div
                         className={cn(
-                          "w-14 h-14 rounded-2xl flex items-center justify-center shadow-warm",
+                          "w-14 h-14 rounded-2xl flex items-center justify-center shadow-warm transition-[scale] duration-700 ease-smooth motion-safe:group-hover:scale-110",
                           `bg-${week.color}-100`,
                         )}
                       >
@@ -577,7 +592,9 @@ export function LessonsPage({
                           className="w-full"
                           onClick={() => onStartWeek(week.id)}
                           rightIcon={
-                            !isFullyDone && <ChevronRight className="w-4 h-4" />
+                            !isFullyDone && (
+                              <ChevronRight className="w-4 h-4 transition-[translate] duration-300 ease-smooth motion-safe:group-hover:translate-x-0.5" />
+                            )
                           }
                         >
                           {isFullyDone

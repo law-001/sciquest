@@ -36,6 +36,7 @@ import {
   ProportionBar,
   TabHead,
   UnlockSettingsPanel,
+  GamesHubSettingsPanel,
 } from "../components/portal";
 import { cn } from "../lib/utils";
 import {
@@ -2198,9 +2199,10 @@ function SettingsTab() {
     <div className="space-y-4">
       <TabHead
         title="Settings"
-        subtitle="Control what students can open across the whole course"
+        subtitle="Control what students can open and what the Games hub shows"
       />
       <UnlockSettingsPanel accent="primary" />
+      <GamesHubSettingsPanel />
     </div>
   );
 }

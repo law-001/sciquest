@@ -157,6 +157,10 @@ input[type="range"][data-reduced-motion]::-moz-range-thumb {
   /* Custom Fonts */
   --font-body: "Inter", system-ui, sans-serif;
   --font-heading: "Nunito", sans-serif;
+
+  /* Easing: fast start, long soft settle (ease-out-quint). Generates the
+     `ease-smooth` utility. src/hooks/useFlipReorder.js uses the same curve. */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ====================== SCENE / DARK MODE TOKENS ====================== */
@@ -184,6 +188,20 @@ input[type="range"][data-reduced-motion]::-moz-range-thumb {
 
   .card-hover {
     @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-xl;
+  }
+
+  /* The orange call-to-action gradient and glow, as on the lesson sidebar's
+     "Try the Interactive" button. One class so every orange accent matches. */
+  .cta-gradient {
+    background-image: linear-gradient(135deg, var(--sq-orange) 0%, var(--sq-orange-deep) 100%);
+    box-shadow: 0 4px 18px color-mix(in srgb, var(--sq-orange) 45%, transparent);
+  }
+
+  /* Pastel pink for the Games hub's Favorite badge, a break from the orange
+     accents. Light enough that it takes dark text (rose-900), not white. */
+  .pastel-pink-gradient {
+    background-image: linear-gradient(135deg, var(--color-pink-200) 0%, var(--color-rose-300) 100%);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--color-rose-400) 40%, transparent);
   }
 
   .themed-scrollbar {
